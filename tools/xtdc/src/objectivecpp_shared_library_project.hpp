@@ -99,7 +99,7 @@ namespace xtdc_command {
         "/// @brief Represents the Class1 class.",
         xtd::string::format("{0}_export_ @interface Class1 : NSObject", name.to_lower()),
         "- (instancetype)init;",
-        "// @brief Represent doStuff method.",
+        "/// @brief Represent doStuff method.",
         "- (void)doStuff;",
         "@end",
       };
