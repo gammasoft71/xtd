@@ -42,7 +42,6 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         xtd::string::format("target_default_namespace(\"{}\")", name),
         xtd::string::format("target_name(\"{}\")", name),
-        xtd::string::format("target_startup(xtd::tunit::tunit_main::main)", name),
       };
       
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "target_properties.cmake"), lines);
@@ -83,6 +82,7 @@ namespace xtdc_command {
         "add_sources(",
         "  src/unit_test1.cpp",
         ")",
+        "add_references(xtd.tunit.main)",
         "target_type(TEST_APPLICATION)",
         "",
         "# Install",
@@ -100,7 +100,6 @@ namespace xtdc_command {
         "",
         xtd::string::format("namespace {} {{", name),
         "  class test_class_(unit_test1) {",
-        "  public:",
         "    auto test_method_(test_method1) {",
         "      auto value = 42;",
         "      assert::are_equal(42, value);",
@@ -126,6 +125,7 @@ namespace xtdc_command {
       for (const auto& file : sources)
         lines.add(xtd::string::format("  {}", file));
       lines.add(")");
+      lines.add("add_references(xtd.tunit.main)");
       lines.add("target_type(TEST_APPLICATION)");
       lines.add("");
       lines.add("# Install");
