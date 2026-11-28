@@ -79,8 +79,11 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         "#import <Foundation/Foundation.h>",
         "",
+        "/// @brief Represents the Class1 class.",
         "@interface Class1 : NSObject",
-        "",
+        "- (instancetype)init;",
+        "// @brief Represent doStuff method.",
+        "- (void)doStuff;",
         "@end",
       };
       
@@ -92,7 +95,12 @@ namespace xtdc_command {
         "#import \"../include/Class1.h\"",
         "",
         "@implementation Class1",
+        "- (instancetype)init {",
+        "  return self;",
+        "}",
         "",
+        "- (void)doStuff {",
+        "}",
         "@end"
       };
       
