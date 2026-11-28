@@ -96,8 +96,11 @@ namespace xtdc_command {
         "#import \"Export.h\"",
         "#import <Foundation/Foundation.h>",
         "",
+        "/// @brief Represents the Class1 class.",
         xtd::string::format("{0}_export_ @interface Class1 : NSObject", name.to_lower()),
-        "",
+        "- (instancetype)init;",
+        "// @brief Represent doStuff method.",
+        "- (void)doStuff;",
         "@end",
       };
       
@@ -109,7 +112,12 @@ namespace xtdc_command {
         "#import \"../include/Class1.h\"",
         "",
         "@implementation Class1",
+        "- (instancetype)init {",
+        "  return self;",
+        "}",
         "",
+        "- (void)doStuff {",
+        "}",
         "@end"
       };
       
