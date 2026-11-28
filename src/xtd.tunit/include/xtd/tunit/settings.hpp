@@ -38,7 +38,7 @@ namespace xtd {
       /// | ---------------------- | -------------- |
       /// | also_run_ignored_tests | `false`        |
       /// | break_on_failure       | `false`        |
-      /// | brief                  | `false`        |
+      /// | brief                  | `true`         |
       /// | count_tests            | `false`        |
       /// | enable_stack_trace     | `false`        |
       /// | exit_status            | `EXIT_SUCCESS` |
@@ -76,10 +76,10 @@ namespace xtd {
       auto break_on_failure(bool value) noexcept -> settings&;
       
       /// @brief Gets brief.
-      /// @return `true` if brief; otherwise `false`. The default value is `false`.
+      /// @return `true` if brief; otherwise `false`. The default value is `true`.
       [[nodiscard]] auto brief() const noexcept -> bool;
       /// @brief Sets brief.
-      /// @param value `true` if brief; otherwise `false`. The default value is `false`.
+      /// @param value `true` if brief; otherwise `false`. The default value is `true`.
       auto brief(bool value) noexcept -> settings&;
       
       /// @brief Gets count tests.
@@ -222,7 +222,7 @@ namespace xtd {
       /// | ---------------------- | -------------- |
       /// | also_run_ignored_tests | `false`        |
       /// | break_on_failure       | `false`        |
-      /// | brief                  | `false`        |
+      /// | brief                  | `true`         |
       /// | count_tests            | `false`        |
       /// | enable_stack_trace     | `false`        |
       /// | exit_status            | `EXIT_SUCCESS` |
@@ -252,7 +252,7 @@ namespace xtd {
       
       bool also_run_ignored_tests_ = false;
       bool break_on_failure_ = false;
-      bool brief_ = false;
+      bool brief_ = true;
       bool count_tests_ = false;
       bool enable_stack_trace_ = false;
       xtd::date_time end_time_;
