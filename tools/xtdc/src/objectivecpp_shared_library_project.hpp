@@ -41,8 +41,8 @@ namespace xtdc_command {
         "# Project",
         xtd::string::format("project({} LANGUAGES OBJCXX)", name),
         "set(INCLUDES",
-        "  include/Class1.hpp",
-        "  include/Export.hpp",
+        "  include/Class1.h",
+        "  include/Export.h",
         ")",
         "set(SOURCES",
         "  src/Class1.mm",
@@ -88,7 +88,7 @@ namespace xtdc_command {
         "#endif",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Export.hpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Export.h"), lines);
     }
     
     void create_header(const xtd::string& name, const xtd::string& path) const {
@@ -96,12 +96,15 @@ namespace xtdc_command {
         "#import \"Export.h\"",
         "#import <Foundation/Foundation.h>",
         "",
+        "/// @brief Represents the Class1 class.",
         xtd::string::format("{0}_export_ @interface Class1 : NSObject", name.to_lower()),
-        "",
+        "- (instancetype)init;",
+        "// @brief Represent doStuff method.",
+        "- (void)doStuff;",
         "@end",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Class1.hpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Class1.h"), lines);
     }
     
     void create_source(const xtd::string& name, const xtd::string& path) const {
@@ -109,7 +112,12 @@ namespace xtdc_command {
         "#import \"../include/Class1.h\"",
         "",
         "@implementation Class1",
+        "- (instancetype)init {",
+        "  return self;",
+        "}",
         "",
+        "- (void)doStuff {",
+        "}",
         "@end"
       };
       
