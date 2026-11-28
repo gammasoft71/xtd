@@ -35,6 +35,8 @@
 #include "project_sdk.hpp"
 #include "project_type.hpp"
 #include "swift_console_project.hpp"
+#include "swift_shared_library_project.hpp"
+#include "swift_static_library_project.hpp"
 #include "swiftui_gui_project.hpp"
 #include "win32_gui_project.hpp"
 #include "win32_c_gui_project.hpp"
@@ -463,6 +465,7 @@ namespace xtdc_command {
           {project_language::csharp, {csharp_shared_library_project {path_}, &csharp_shared_library_project::create}},
           {project_language::objectivec, {objectivec_shared_library_project {path_}, &objectivec_shared_library_project::create}},
           {project_language::objectivecpp, {objectivecpp_shared_library_project {path_}, &objectivecpp_shared_library_project::create}},
+          {project_language::swift, {swift_shared_library_project {path_}, &swift_shared_library_project::create}},
         } [language](name, create_solution); break;
       }
     }
@@ -476,6 +479,7 @@ namespace xtdc_command {
           {project_language::cpp, {cpp_static_library_project {path_}, &cpp_static_library_project::create}},
           {project_language::objectivec, {objectivec_static_library_project {path_}, &objectivec_static_library_project::create}},
           {project_language::objectivecpp, {objectivecpp_static_library_project {path_}, &objectivecpp_static_library_project::create}},
+          {project_language::swift, {swift_static_library_project {path_}, &swift_static_library_project::create}},
         } [language](name, create_solution); break;
       }
     }
@@ -561,6 +565,7 @@ namespace xtdc_command {
           {project_language::csharp, {csharp_shared_library_project {path_}, &csharp_shared_library_project::generate}},
           {project_language::objectivec, {objectivec_shared_library_project {path_}, &objectivec_shared_library_project::generate}},
           {project_language::objectivecpp, {objectivecpp_shared_library_project {path_}, &objectivecpp_shared_library_project::generate}},
+          {project_language::swift, {swift_shared_library_project {path_}, &swift_shared_library_project::generate}},
         } [language](name); break;
       }
     }
@@ -574,6 +579,7 @@ namespace xtdc_command {
           {project_language::cpp, {cpp_static_library_project {path_}, &cpp_static_library_project::generate}},
           {project_language::objectivec, {objectivec_static_library_project {path_}, &objectivec_static_library_project::generate}},
           {project_language::objectivecpp, {objectivecpp_static_library_project {path_}, &objectivecpp_static_library_project::generate}},
+          {project_language::swift, {swift_static_library_project {path_}, &swift_static_library_project::generate}},
         } [language](name); break;
       }
     }
