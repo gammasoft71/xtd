@@ -5,7 +5,6 @@ project(xtd.drawing.unit_tests)
 include("../../scripts/cmake/xtd_commands.cmake")
 include("../../scripts/cmake/xtd_version.cmake")
 add_sources(
-  "src/main.cpp"
   "src/xtd/drawing/drawing_2d/tests/compositing_mode_tests.cpp"
   "src/xtd/drawing/drawing_2d/tests/compositing_quality_tests.cpp"
   "src/xtd/drawing/drawing_2d/tests/dash_style_tests.cpp"
@@ -71,5 +70,6 @@ add_sources(
   "src/xtd/literals/tests/color_tests.cpp"
   "src/xtd/literals/tests/system_images_tests.cpp"
 )
+add_references(xtd.tunit.main)
 target_default_namespace("xtd::drawing::tests")
 target_type(TEST_APPLICATION)

@@ -5,7 +5,6 @@ project(xtd.forms.unit_tests)
 include("../../scripts/cmake/xtd_commands.cmake")
 include("../../scripts/cmake/xtd_version.cmake")
 add_sources(
-  "src/main.cpp"
   "src/xtd/forms/tests/anchor_styles_tests.cpp"
   "src/xtd/forms/tests/animation_tests.cpp"
   "src/xtd/forms/tests/appearance_tests.cpp"
@@ -130,5 +129,6 @@ add_sources(
   "src/xtd/forms/tests/get_double_click_time.mm"
 )
 endif()
+add_references(xtd.tunit.main)
 target_default_namespace("xtd::forms::tests")
 target_type(TEST_APPLICATION)

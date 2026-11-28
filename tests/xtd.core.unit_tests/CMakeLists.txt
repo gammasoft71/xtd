@@ -5,7 +5,6 @@ project(xtd.core.unit_tests)
 include("../../scripts/cmake/xtd_commands.cmake")
 include("../../scripts/cmake/xtd_version.cmake")
 add_sources(
-  "src/main.cpp"
   "src/xtd/collections/concurrent/tests/concurrent_bag_tests.cpp"
   "src/xtd/collections/generic/helpers/tests/raw_array_tests.cpp"
   "src/xtd/collections/generic/helpers/tests/raw_queue_tests.cpp"
@@ -362,5 +361,6 @@ add_sources(
   "src/xtd/threading/tests/wait_handle_tests.cpp"
   "src/xtd/threading/tests/wait_handle_cannot_be_opened_exception_tests.cpp"
 )
+add_references(xtd.tunit.main)
 target_default_namespace("xtd::tests")
 target_type(TEST_APPLICATION)
