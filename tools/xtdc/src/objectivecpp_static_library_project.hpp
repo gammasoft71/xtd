@@ -82,7 +82,7 @@ namespace xtdc_command {
         "/// @brief Represents the Class1 class.",
         "@interface Class1 : NSObject",
         "- (instancetype)init;",
-        "// @brief Represent doStuff method.",
+        "/// @brief Represent doStuff method.",
         "- (void)doStuff;",
         "@end",
       };
