@@ -28,5 +28,6 @@ endif()
 
 add_projects(
   xtd.tunit
+  xtd.tunit.main
   xtd
 )
