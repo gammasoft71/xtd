@@ -84,8 +84,6 @@ namespace xtdc_command {
     
     void create_include(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
-        "/// @file",
-        "/// @brief Contains class1 class.",
         "#pragma once",
         "#include \"export.hpp\"",
         "",
@@ -95,7 +93,10 @@ namespace xtdc_command {
         xtd::string::format("  class {}_export_ class1 {{", name.to_lower()),
         "  public:",
         "    /// @brief Initializes a new instance of the class1 class.",
-        "    class1();",
+        "    class1() = default;",
+        "",
+        "    // @brief Represent do_stuff method.",
+        "    auto do_stuff() -> void;",
         "  };",
         "}",
       };
@@ -105,8 +106,6 @@ namespace xtdc_command {
     
     void create_export(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
-        "/// @file",
-        "/// @brief Contains export.",
         "#pragma once",
         "",
         "/// @cond",
@@ -135,7 +134,7 @@ namespace xtdc_command {
         "",
         xtd::string::format("using namespace {};", name),
         "",
-        "class1::class1() {",
+        "auto class1::do_stuff() -> void {",
         "}",
       };
       
