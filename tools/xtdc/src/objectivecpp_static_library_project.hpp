@@ -40,7 +40,7 @@ namespace xtdc_command {
         "# Project",
         xtd::string::format("project({} LANGUAGES OBJCXX)", name),
         "set(INCLUDES",
-        "  include/Class1.hpp",
+        "  include/Class1.h",
         ")",
         "set(SOURCES",
         "  src/Class1.mm",
@@ -79,12 +79,15 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         "#import <Foundation/Foundation.h>",
         "",
+        "/// @brief Represents the Class1 class.",
         "@interface Class1 : NSObject",
-        "",
+        "- (instancetype)init;",
+        "// @brief Represent doStuff method.",
+        "- (void)doStuff;",
         "@end",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Class1.hpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "Class1.h"), lines);
     }
     
     void create_source(const xtd::string& name, const xtd::string& path) const {
@@ -92,7 +95,12 @@ namespace xtdc_command {
         "#import \"../include/Class1.h\"",
         "",
         "@implementation Class1",
+        "- (instancetype)init {",
+        "  return self;",
+        "}",
         "",
+        "- (void)doStuff {",
+        "}",
         "@end"
       };
       
