@@ -26,7 +26,7 @@ namespace xtdc_command {
         "cmake_minimum_required(VERSION 3.20)",
         "",
         "# Solution",
-        xtd::string::format("project({} LANGUAGES OBJC VERSION 1.0.0)", name),
+        xtd::string::format("project({} VERSION 1.0.0)", name),
         "",
         "# Projects",
         xtd::string::format("add_subdirectory({})", name),
@@ -99,7 +99,7 @@ namespace xtdc_command {
         "/// @brief Represents the Class1 class.",
         xtd::string::format("{0}_export_ @interface Class1 : NSObject", name.to_lower()),
         "- (instancetype)init;",
-        "// @brief Represent doStuff method.",
+        "/// @brief Represent doStuff method.",
         "- (void)doStuff;",
         "@end",
       };
@@ -129,7 +129,7 @@ namespace xtdc_command {
       lines.add("cmake_minimum_required(VERSION 3.20)");
       lines.add("");
       lines.add("# Project");
-      lines.add(xtd::string::format("project({} VERSION 1.0.0)", name));
+      lines.add(xtd::string::format("project({} LANGUAGES OBJC) VERSION 1.0.0)", name));
       auto [headers, sources] = get_objectivec_sources(path, path);
       lines.add("set(INCLUDES");
       for (const auto& file : headers)
