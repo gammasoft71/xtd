@@ -87,10 +87,6 @@ namespace xtdc_command {
     
     void create_include(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
-        "/**",
-        " @file",
-        " @brief Contains do_stuff method.",
-        " */",
         "#pragma once",
         "",
         "/** ",
