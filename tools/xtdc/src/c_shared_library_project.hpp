@@ -41,7 +41,7 @@ namespace xtdc_command {
         "# Project",
         xtd::string::format("project({})", name),
         "set(INCLUDES",
-        "  include/export.hpp",
+        "  include/export.h",
         "  include/file1.h",
         ")",
         "set(SOURCES",
@@ -84,10 +84,6 @@ namespace xtdc_command {
     
     void create_include(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
-        "/**",
-        " @file",
-        " @brief Contains do_stuff method.",
-        " */",
         "#pragma once",
         "#include \"export.h\"",
         "",
@@ -102,10 +98,6 @@ namespace xtdc_command {
     
     void create_export(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
-        "/**",
-        " @file",
-        " @brief Contains export.",
-        " */",
         "#pragma once",
         "",
         "/** @cond */",
@@ -125,7 +117,7 @@ namespace xtdc_command {
         "/** @endcond */",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "export.hpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "include", "export.h"), lines);
     }
     
     void create_source(const xtd::string& name, const xtd::string& path) const {
