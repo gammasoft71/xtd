@@ -17,7 +17,7 @@ namespace xtdc_command {
       create_application_properties(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
       create_assembly_info(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
       create_cmakelists_txt(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
-      create_source(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
+      create_header(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
     }
     
     void generate(const xtd::string& name) const {
@@ -46,9 +46,16 @@ namespace xtdc_command {
     
     void create_application_properties(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
+        "# Contains target properties.",
+        "# Change them to the values specific to your target.",
+        "# For more information see [Target properties commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#TargetPropertiesCommandsSection).",
+        "",
         xtd::string::format("target_default_namespace(\"{}\")", name),
         xtd::string::format("target_icon(resources/{})", name),
         xtd::string::format("target_name(\"{}\")", name),
+        "",
+        "# The following line generate `properties/startup.cpp` file that contains main method.",
+        xtd::string::format("target_startup(\"{}::form1::main\" src/form1.hpp)", name),
       };
       
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "target_properties.cmake"), lines);
@@ -62,7 +69,7 @@ namespace xtdc_command {
         xtd::string::format("project({})", name),
         "find_package(xtd REQUIRED)",
         "add_sources(",
-        "  src/form1.cpp",
+        "  src/form1.hpp",
         ")",
         "target_type(GUI_APPLICATION)",
         "",
@@ -77,6 +84,7 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         "# Information about this assembly is defined by the following attributes.",
         "# Change them to the values specific to your project.",
+        "# For more information see [Assembly informations commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#AssemblyInformationsCommandsSection).",
         "",
         xtd::string::format("assembly_title(\"{}\")", name),
         "assembly_description(\"\")",
@@ -98,11 +106,11 @@ namespace xtdc_command {
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "assembly_info.cmake"), lines);
     }
     
-    void create_source(const xtd::string& name, const xtd::string& path) const {
+    void create_header(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
+        "#pragma once",
         "#include <xtd/forms/application>",
         "#include <xtd/forms/form>",
-        "#include <xtd/startup>",
         "",
         xtd::string::format("namespace {} {{", name),
         "  /// @brief Represents the main form.",
@@ -113,19 +121,15 @@ namespace xtdc_command {
         "      text(\"form1\");",
         "    }",
         "",
-        "    /// @brief The main entry point for the application.",
+        "    /// @brief The main entry point for the application (see properties/target_properties.cmake).",
         "    static auto main() {",
         "      application::run(form1 {});",
         "    }",
         "  };",
         "}",
-        "",
-        "auto main() -> int {",
-        xtd::string::format("  return startup::run({}::form1::main);", name),
-        "}",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "src", "form1.cpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "src", "form1.hpp"), lines);
     }
     
     void generate_cmakelists_txt(const xtd::string& name, const xtd::string& path) const {
