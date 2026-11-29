@@ -9,19 +9,19 @@ namespace xtdc_command {
     void create(const xtd::string& name, bool create_solution) const {
       xtd::io::directory::create_directory(create_solution ? xtd::io::path::combine(current_path(), name, "properties") : xtd::io::path::combine(current_path(), "properties"));
       xtd::io::directory::create_directory(create_solution ? xtd::io::path::combine(current_path(), name, "src") : xtd::io::path::combine(current_path(), "src"));
-      if (create_solution) create_cmakelists_txt(name);
-      create_xtd_console_application_properties(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
+      if (create_solution) create_solution_cmakelists_txt(name);
+      create_application_properties(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
       create_assembly_info(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
-      create_xtd_console_cmakelists_txt(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
-      create_xtd_console_source(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
+      create_cmakelists_txt(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
+      create_header(name, create_solution ? xtd::io::path::combine(current_path(), name) : current_path());
     }
     
     void generate(const xtd::string& name) const {
-      generate_xtd_console_cmakelists_txt(name, current_path());
+      generate_cmakelists_txt(name, current_path());
     }
     
   private:
-    void create_cmakelists_txt(const xtd::string& name) const {
+    void create_solution_cmakelists_txt(const xtd::string& name) const {
       auto lines = xtd::array<xtd::string> {
         "cmake_minimum_required(VERSION 3.20)",
         "",
@@ -38,10 +38,17 @@ namespace xtdc_command {
       xtd::io::file::write_all_lines(xtd::io::path::combine(current_path(), "CMakeLists.txt"), lines);
     }
     
-    void create_xtd_console_application_properties(const xtd::string& name, const xtd::string& path) const {
+    void create_application_properties(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
+        "# Contains target properties.",
+        "# Change them to the values specific to your target.",
+        "# For more information see [Target properties commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#TargetPropertiesCommandsSection).",
+        "",
         xtd::string::format("target_default_namespace(\"{}\")", name),
         xtd::string::format("target_name(\"{}\")", name),
+        "",
+        "# The following line generate `properties/startup.cpp` file that contains main method.",
+        xtd::string::format("target_startup(\"{}::program::main\" src/program.hpp)", name),
       };
       
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "target_properties.cmake"), lines);
@@ -51,6 +58,7 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         "# Information about this assembly is defined by the following attributes.",
         "# Change them to the values specific to your project.",
+        "# For more information see [Assembly informations commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#AssemblyInformationsCommandsSection).",
         "",
         xtd::string::format("assembly_title(\"{}\")", name),
         "assembly_description(\"\")",
@@ -72,7 +80,7 @@ namespace xtdc_command {
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "assembly_info.cmake"), lines);
     }
     
-    void create_xtd_console_cmakelists_txt(const xtd::string& name, const xtd::string& path) const {
+    void create_cmakelists_txt(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
         "cmake_minimum_required(VERSION 3.20)",
         "",
@@ -80,7 +88,7 @@ namespace xtdc_command {
         xtd::string::format("project({})", name),
         "find_package(xtd REQUIRED)",
         "add_sources(",
-        "  src/program.cpp",
+        "  src/program.hpp",
         ")",
         "target_type(CONSOLE_APPLICATION)",
         "",
@@ -91,31 +99,28 @@ namespace xtdc_command {
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "CMakeLists.txt"), lines);
     }
     
-    void create_xtd_console_source(const xtd::string& name, const xtd::string& path) const {
+    void create_header(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
+        "#pragma once",
+        "#include <xtd/argument_collection>",
         "#include <xtd/println>",
-        "#include <xtd/startup>",
         "",
         xtd::string::format("namespace {} {{", name),
         "  /// @brief Represents the main class.",
         "  class program {",
         "  public:",
-        "    /// @brief The main entry point for the application.",
+        "    /// @brief The main entry point for the application (see properties/target_properties.cmake).",
         "    static auto main(const argument_collection& args) {",
         "      println(\"Hello, World!\");",
         "    }",
         "  };",
         "}",
-        "",
-        "auto main() -> int {",
-        xtd::string::format("  return startup::run({}::program::main);", name),
-        "}",
       };
       
-      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "src", "program.cpp"), lines);
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "src", "program.hpp"), lines);
     }
     
-    void generate_xtd_console_cmakelists_txt(const xtd::string& name, const xtd::string& path) const {
+    void generate_cmakelists_txt(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::collections::generic::list<xtd::string> {};
       lines.add("cmake_minimum_required(VERSION 3.20)");
       lines.add("");
