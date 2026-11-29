@@ -43,6 +43,10 @@ namespace xtdc_command {
     
     void create_application_properties(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
+        "# Contains target properties.",
+        "# Change them to the values specific to your target.",
+        "# For more information see [Target properties commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#TargetPropertiesCommandsSection).",
+        "",
         xtd::string::format("target_default_namespace(\"{}\")", name),
         xtd::string::format("target_name(\"{}\")", name),
       };
@@ -54,6 +58,7 @@ namespace xtdc_command {
       auto lines = xtd::array<xtd::string> {
         "# Information about this assembly is defined by the following attributes.",
         "# Change them to the values specific to your project.",
+        "# For more information see [Assembly informations commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#AssemblyInformationsCommandsSection).",
         "",
         xtd::string::format("assembly_title(\"{}\")", name),
         "assembly_description(\"\")",
