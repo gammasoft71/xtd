@@ -1465,7 +1465,7 @@ macro(write_assembly_informations)
       "\n"
       "${GUID}"
       "// The assembly version has the format \"{Major}.{Minor}.{Build}.{Revision}\".\n"
-      "// In not specify or empty or \"*\" the cmake project version is used.\n"
+      "// If not specify or empty or \"*\" the cmake project version is used.\n"
       "\n"
       "assembly_version_(\"${PROJECT_VERSION}\");\n"
       "${FILE_VERSION}"
