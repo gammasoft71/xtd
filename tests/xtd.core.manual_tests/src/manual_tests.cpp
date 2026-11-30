@@ -3,7 +3,7 @@
 namespace xtd::manual_tests {
   class test {
   public:
-    [[nodiscard]] static auto main() {
+    static auto main() {
       println("Hello, World!");
     }
   };
