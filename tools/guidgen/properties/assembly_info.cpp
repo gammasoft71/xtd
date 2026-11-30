@@ -24,7 +24,7 @@ assembly_culture_("en-US");
 assembly_guid_("bafaa305-2a09-4914-bb6f-26d029a19ed5");
 
 // The assembly version has the format "{Major}.{Minor}.{Build}.{Revision}".
-// In not specify or empty or "*" the cmake project version is used.
+// If not specify or empty or "*" the cmake project version is used.
 
 assembly_version_("");
 #pragma endregion
