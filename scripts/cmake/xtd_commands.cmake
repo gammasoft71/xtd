@@ -1433,7 +1433,7 @@ macro(write_assembly_informations)
     endif ()
 
     if (ASSEMBLY_GUID)
-      set(GUID "assembly_guid_(\"${ASSEMBLY_GUID}\");\n\n")
+      set(GUID "// The following GUID is for the ID of the typelib if this project is exposed to COM\n\nassembly_guid_(\"${ASSEMBLY_GUID}\");\n\n")
     else ()
       set(GUID "")
     endif ()
@@ -1460,8 +1460,6 @@ macro(write_assembly_informations)
       "assembly_trademark_(\"${ASSEMBLY_TRADEMARK}\");\n"
       "assembly_culture_(\"${ASSEMBLY_CULTURE}\");\n"
       ${NAME}
-      "\n"
-      "// The following GUID is for the ID of the typelib if this project is exposed to COM\n"
       "\n"
       "${GUID}"
       "// The assembly version has the format \"{Major}.{Minor}.{Build}.{Revision}\".\n"
