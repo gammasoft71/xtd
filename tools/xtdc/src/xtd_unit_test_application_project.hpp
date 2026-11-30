@@ -84,15 +84,14 @@ namespace xtdc_command {
         "# Project",
         xtd::string::format("project({})", name),
         "find_package(xtd REQUIRED)",
-        "add_sources(",
-        "  src/unit_test1.cpp",
-        ")",
+        "add_sources(src/unit_test1.cpp)",
         "add_references(xtd.tunit.main)",
         "target_type(TEST_APPLICATION)",
         "",
         "# Install",
         "install_component()",
       };
+
       
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "CMakeLists.txt"), lines);
     }
