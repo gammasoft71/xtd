@@ -5,6 +5,10 @@ project(xtdc-gui)
 include("../../scripts/cmake/xtd_commands.cmake")
 include("../../scripts/cmake/xtd_version.cmake")
 add_sources(
+  "resources/xtd_open_examples.xpm"
+  "resources/xtd_open.xpm"
+  "resources/xtd_new.xpm"
+  "resources/xtd_run.xpm"
   "src/main_form.hpp"
   "src/main_form.cpp"
   "src/project_language.hpp"
