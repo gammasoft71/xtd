@@ -20,6 +20,7 @@ namespace xtdc_command {
       create_assembly_info(name, path);
       create_header(name, path);
       create_cmakelists_txt(name, path);
+      create_resources(name, path);
       create_settings(name, path);
       if (create_solution) create_solution_cmakelists_txt(name);
       create_target_properties(name, path);
@@ -156,6 +157,58 @@ namespace xtdc_command {
       xtd::io::file::write_all_lines(xtd::io::path::combine(path, "src", "program.hpp"), lines);
     }
     
+    void create_resources(const xtd::string& name, const xtd::string& path) const {
+      auto lines = xtd::array<xtd::string> {
+        "## Resources file",
+        "## ==============",
+        "##",
+        "## Contains application resources.",
+        "## For more information see [Target properties commands](https://gammasoft71.github.io/xtd/reference_guides/latest/_c_make_commands.html#ProjectCommandsSection).",
+        "## This file generates the \"properties/resources.hpp\" file, which is used to access the resources",
+        "##",
+        "## Supported resource file formats :",
+        "## | --------- | -------------------------------- | --------------- |",
+        "## | File Type | File format                      | File Extensions |",
+        "## | --------- | -------------------------------- | --------------- |",
+        "## | Audio     | Waveform Audio Format            | .wav            |",
+        "## | --------- | ---------------------------------| --------------- |",
+        "## | Icon      | Windows Icon Format              | .ico, .icon     |",
+        "## |           | macOS Icon Format                | .icns           |",
+        "## | --------- | ---------------------------------| --------------- |",
+        "## | Picture   | Windows Animated Cursor          | .ani            |",
+        "## |           | Bitmap                           | .bmp            |",
+        "## |           | Cursor                           | .cur            |",
+        "## |           | Embeded Metafile                 | .emf            |",
+        "## |           | Exchangeable Image File Format   | .exif           |",
+        "## |           | Graphics Interchange Format      | .gif            |",
+        "## |           | Instuit Interchange Format       | .iif            |",
+        "## |           | Joint Photographic Experts Group | .jpg, .jpeg     |",
+        "## |           | Apple Machintosh Picture         | .pct, .pict     |",
+        "## |           | PiCture eXchange                 | .pcx            |",
+        "## |           | PICtor / PC Paint (MS-DOS)       | .pic            |",
+        "## |           | Portable Network Graphics        | .png            |",
+        "## |           | Portable Any Map                 | .pnm            |",
+        "## |           | Portable Pixmap                  | .ppm            |",
+        "## |           | Truevision TGA/TARGA             | .tga            |",
+        "## |           | Tag Image File Format            | .tif, .tiff     |",
+        "## |           | Windows Metafile                 | .wmf            |",
+        "## |           | X BitMap (X Window System / X11) | .xbm            |",
+        "## |           | X PixMap (X Window System / X11) | .xpm            |",
+        "## | --------- | -------------------------------- | --------------- |",
+        "## | Text      | Markdown                         | .md             |",
+        "## |           | Raw Text                         | .txt, .text     |",
+        "## | --------- | -------------------------------- | --------------- |",
+        "##",
+        "## IMPORTANT : Don't forget include `#include \"../properties/resources.hpp\"` in source file before using resources.",
+        "",
+        xtd::string::format("#resource({0}_ico \"resources/{0}.ico\")", name),
+        xtd::string::format("#resource({0}_png \"resources/{0}.png\")", name),
+        "#resource(readme \"resources/README.md\")",
+      };
+      
+      xtd::io::file::write_all_lines(xtd::io::path::combine(path, "properties", "resources.cmake"), lines);
+    }
+
     void create_settings(const xtd::string& name, const xtd::string& path) const {
       auto lines = xtd::array<xtd::string> {
         "## Settings file",
