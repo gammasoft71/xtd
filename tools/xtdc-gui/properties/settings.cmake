@@ -1,4 +1,4 @@
-setting_include(xtd/environment)
+setting_include("<xtd/environment>")
 
 setting(menu_visible bool USER "true")
 setting(auto_close bool USER "true")

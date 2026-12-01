@@ -38,9 +38,9 @@ namespace xtd {
     /// @include application_settings.cpp
     /// • properties/settings.cmake :
     /// ```cmake
-    /// setting_include(xtd/drawing/point)
-    /// setting_include(xtd/drawing/size)
-    /// setting_include(xtd/drawing/system_colors)
+    /// setting_include("<xtd/drawing/point>")
+    /// setting_include("<xtd/drawing/size>")
+    /// setting_include("<xtd/drawing/system_colors>")
     /// setting(back_color xtd::drawing::color USER "xtd::drawing::system_colors::control()")
     /// setting(location xtd::drawing::point USER "{100, 50}")
     /// setting(size xtd::drawing::size USER "{335, 45}")
