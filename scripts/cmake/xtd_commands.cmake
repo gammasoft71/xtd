@@ -1334,10 +1334,12 @@ endmacro()
 ##  find_package(xtd REQUIRED)
 ##  add_sources(file.hpp file.cpp)
 ##
-##  setting_include("xtd/drawing/color") 
-##  setting_include("xtd/string") 
+##  setting_include("<xtd/drawing/color>")
+##  setting_include("<xtd/string>")
+##  setting_include("\"../include/user_type.hpp\"")
 ##  setting(name xtd::string APPLICATION "\"Settings example\"")
 ##  setting(back_color xtd::drawing::color USER "xtd::drawing::color::spring_green")
+##  setting(default_user_type user_type USER "user_type::default_type")
 ##
 ##  target_type(CONSOLE_APPLICATION)
 ## ```
@@ -2045,7 +2047,7 @@ macro(write_settings_file_header)
   if (PROJECT_SETTING_INCLUDE_FILES)
     foreach(PROJECT_SETTING_INCLUDE_FILE ${PROJECT_SETTING_INCLUDE_FILES})
       file(APPEND ${SETTINGS_FILE_HEADER}
-        "#include <${PROJECT_SETTING_INCLUDE_FILE}>\n"
+        "#include ${PROJECT_SETTING_INCLUDE_FILE}\n"
       )
     endforeach()
   endif ()
