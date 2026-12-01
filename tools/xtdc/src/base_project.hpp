@@ -56,11 +56,23 @@ namespace xtdc_command {
       xtd::collections::generic::list<xtd::string> sources;
       for (const auto& file : xtd::io::directory::get_files(path, "*.h"))
         headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+      for (const auto& file : xtd::io::directory::get_files(path, "*.hh"))
+        headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
       for (const auto& file : xtd::io::directory::get_files(path, "*.hpp"))
         headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+      for (const auto& file : xtd::io::directory::get_files(path, "*.hxx"))
+        headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+      for (const auto& file : xtd::io::directory::get_files(path, "*.impl"))
+        headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+      for (const auto& file : xtd::io::directory::get_files(path, "*.tpp"))
+        headers.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+      for (const auto& file : xtd::io::directory::get_files(path, "*.cc"))
+        sources.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
       for (const auto& file : xtd::io::directory::get_files(path, "*.cpp"))
         sources.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
-        
+      for (const auto& file : xtd::io::directory::get_files(path, "*.cxx"))
+        sources.add(file.replace(current_path + xtd::io::path::directory_separator_char(), xtd::string::empty_string));
+
       for (const auto& sub_path : xtd::io::directory::get_directories(path)) {
         auto [sub_headers, sub_sources] = get_cpp_sources(current_path, sub_path);
         for (const auto& file : sub_headers)
