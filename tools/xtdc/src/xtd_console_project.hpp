@@ -145,12 +145,12 @@ namespace xtdc_command {
         "## Application-scope settings:",
         "## ---------------------------",
         "## The application-scope settings are read only at run time.",
-        "#setting(form_text xtd::string APPLICATION \"\\\"console title\\\"\")",
+        "#setting(console_text xtd::string APPLICATION \"\\\"console title\\\"\")",
         "",
         "## User-scope settings:",
         "## --------------------",
         "## The user-scope settings are read/write at run time, and their values can be changed and saved in code.",
-        "#setting(backgrround_color xtd::drawing::color USER \"xtd::console_color::green\")",
+        "#setting(background_color xtd::console_color USER \"xtd::console_color::green\")",
         "#setting(default_user_type user_type USER \"user_type::default_type\")",
       };
       
