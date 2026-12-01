@@ -5,7 +5,7 @@
 # This file generates the "properties/settings.hpp" file, which is used to access the settings.
 
 # Includes
-setting_include("xtd/console_color")
+setting_include("<xtd/console_color>")
 
 # User settings
 setting(back_color xtd::console_color USER "xtd::console_color::black")

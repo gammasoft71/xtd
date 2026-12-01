@@ -5,9 +5,9 @@
 # This file generates the "properties/settings.hpp" file, which is used to access the settings.
 
 # Include files.
-setting_include("xtd/drawing/color")
-setting_include("xtd/drawing/point")
-setting_include("xtd/drawing/size")
+setting_include("<xtd/drawing/color>")
+setting_include("<xtd/drawing/point>")
+setting_include("<xtd/drawing/size>")
 
 # Represents the ball size in pixels.
 setting(size xtd::drawing::size USER "200, 200")

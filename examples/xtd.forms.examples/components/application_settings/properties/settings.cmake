@@ -5,9 +5,9 @@
 # This file generates the "properties/settings.hpp" file, which is used to access the settings.
 
 # Includes
-setting_include("xtd/drawing/point")
-setting_include("xtd/drawing/size")
-setting_include("xtd/drawing/system_colors")
+setting_include("<xtd/drawing/point>")
+setting_include("<xtd/drawing/size>")
+setting_include("<xtd/drawing/system_colors>")
 
 # User settings
 setting(back_color xtd::drawing::color USER "xtd::drawing::system_colors::control()")
