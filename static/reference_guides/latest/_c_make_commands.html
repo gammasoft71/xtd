@@ -1055,10 +1055,12 @@ This method is optional. </dd></dl>
 <div class="line">find_package(<a class="code hl_namespace" href="namespacextd.html">xtd</a> REQUIRED)</div>
 <div class="line">add_sources(file.h file.cpp)</div>
 <div class="line"> </div>
-<div class="line">setting_include(<span class="stringliteral">&quot;xtd/drawing/color&quot;</span>)</div>
-<div class="line">setting_include(<span class="stringliteral">&quot;xtd/string&quot;</span>)</div>
+<div class="line">setting_include(<span class="stringliteral">&quot;&lt;xtd/drawing/color&gt;&quot;</span>)</div>
+<div class="line">setting_include(<span class="stringliteral">&quot;&lt;xtd/string&gt;&quot;</span>)</div>
+<div class="line">setting_include(<span class="stringliteral">&quot;\&quot;../include/user_type.hpp\&quot;&quot;</span>)</div>
 <div class="line">setting(name <a class="code hl_namespace" href="namespacextd.html">xtd</a>::<span class="keywordtype">string</span> APPLICATION <span class="stringliteral">&quot;\&quot;Settings example\&quot;&quot;</span>)</div>
 <div class="line">setting(back_color <a class="code hl_namespace" href="namespacextd.html">xtd</a>::drawing::color USER <span class="stringliteral">&quot;xtd::drawing::color::spring_green&quot;</span>)</div>
+<div class="line">setting(default_user_type user_type USER <span class="stringliteral">&quot;user_type::default_type&quot;</span>)</div>
 <div class="line"> </div>
 <div class="line">target_type(CONSOLE_APPLICATION)</div>
 </div><!-- fragment --></dd></dl>
