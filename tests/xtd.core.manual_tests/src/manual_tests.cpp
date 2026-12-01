@@ -1,7 +1,7 @@
 #include <xtd/xtd>
 
 namespace xtd::manual_tests {
-  class test {
+  class program {
   public:
     static auto main() {
       println("Hello, World!");
@@ -10,7 +10,7 @@ namespace xtd::manual_tests {
 }
 
 auto main() -> int {
-  return startup::run(manual_tests::test::main);
+  return startup::run(manual_tests::program::main);
 }
 
 // This code produces the following output :
