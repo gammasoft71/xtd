@@ -160,7 +160,7 @@ void thread_pool::asynchronous_io_run() {
 
 void thread_pool::create_thread() {
   static_data_.threads.add(thread {&thread_pool::run});
-  static_data_.threads[~1_i].name("Thread Pool");
+  static_data_.threads[~1_i].name("xtd TP Worker");
   static_data_.threads[~1_i].is_background(true);
   static_data_.threads[~1_i].is_thread_pool_thread(true);
   static_data_.threads[~1_i].start();
@@ -168,7 +168,7 @@ void thread_pool::create_thread() {
 
 void thread_pool::create_asynchronous_io_thread() {
   static_data_.asynchronous_io_threads.add(thread {&thread_pool::asynchronous_io_run});
-  static_data_.asynchronous_io_threads[~1_i].name("Thread Pool");
+  static_data_.asynchronous_io_threads[~1_i].name("xtd TP Worker");
   static_data_.asynchronous_io_threads[~1_i].is_background(true);
   static_data_.asynchronous_io_threads[~1_i].is_thread_pool_thread(true);
   static_data_.asynchronous_io_threads[~1_i].start();
