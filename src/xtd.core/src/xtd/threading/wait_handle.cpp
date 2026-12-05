@@ -93,6 +93,24 @@ bool wait_handle::wait_all(const array<uptr<wait_handle>>& wait_handles, const t
   return wait_all(wait_handles, as<int32>(timeout.total_milliseconds_duration().count()));
 }
 
+bool wait_handle::wait_all(const array<wait_handle*>& wait_handles) {
+  return wait_all(wait_handles, xtd::threading::timeout::infinite);
+}
+
+bool wait_handle::wait_all(const array<wait_handle*>& wait_handles, int32 milliseconds_timeout) {
+  if (milliseconds_timeout < timeout::infinite) throw_helper::throws(exception_case::argument);
+  
+  if (milliseconds_timeout == timeout::infinite) {
+    for (auto item : wait_handles)
+      item->wait_one();
+    return true;
+  }
+  
+  auto sw = stopwatch::start_new();
+  for (auto& item : wait_handles)
+    if (sw.elapsed_milliseconds() > milliseconds_timeout || item->wait_one(milliseconds_timeout - as<int32>(sw.elapsed_milliseconds()))) return false;
+  return true;
+}
 xtd::usize wait_handle::wait_any(const std::initializer_list<sptr<wait_handle>>& wait_handles) {
   return wait_any(wait_handles, timeout::infinite);
 }
@@ -165,19 +183,8 @@ bool wait_handle::wait_one(const time_span& timeout) {
   return wait_one(as<int32>(timeout.total_milliseconds()));
 }
 
-bool wait_handle::wait_all(const array<wait_handle*>& wait_handles, int32 milliseconds_timeout) {
-  if (milliseconds_timeout < timeout::infinite) throw_helper::throws(exception_case::argument);
-  
-  if (milliseconds_timeout == timeout::infinite) {
-    for (auto item : wait_handles)
-      item->wait_one();
-    return true;
-  }
-  
-  auto sw = stopwatch::start_new();
-  for (auto& item : wait_handles)
-    if (sw.elapsed_milliseconds() > milliseconds_timeout || item->wait_one(milliseconds_timeout - as<int32>(sw.elapsed_milliseconds()))) return false;
-  return true;
+xtd::usize wait_handle::wait_any(const array<wait_handle*>& wait_handles) {
+  return wait_any(wait_handles, xtd::threading::timeout::infinite);
 }
 
 xtd::usize wait_handle::wait_any(const array<wait_handle*>& wait_handles, int32 milliseconds_timeout) {

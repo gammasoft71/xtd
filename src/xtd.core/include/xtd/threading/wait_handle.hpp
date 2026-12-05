@@ -259,8 +259,9 @@ namespace xtd {
       static auto wait_all(const xtd::array<xtd::uptr<wait_handle>>& wait_handles) -> bool;
       static auto wait_all(const xtd::array<xtd::uptr<wait_handle>>& wait_handles, int32 milliseconds_timeout) -> bool;
       static auto wait_all(const xtd::array<xtd::uptr<wait_handle>>& wait_handles, const time_span& timeout) -> bool;
+      static auto wait_all(const xtd::array<wait_handle*>& wait_handles) -> bool;
       static auto wait_all(const xtd::array<wait_handle*>& wait_handles, int32 milliseconds_timeout) -> bool;
-      
+
       template<typename ...items_t>
       static auto wait_any(items_t... items) -> xtd::usize {return wait_any(timeout::infinite, items...);}
       template<typename ...items_t>
@@ -294,6 +295,7 @@ namespace xtd {
       static auto wait_any(const xtd::array<xtd::uptr<wait_handle>>& wait_handles) -> xtd::usize;
       static auto wait_any(const xtd::array<xtd::uptr<wait_handle>>& wait_handles, int32 milliseconds_timeout) -> xtd::usize;
       static auto wait_any(const xtd::array<xtd::uptr<wait_handle>>& wait_handles, const time_span& timeout) -> xtd::usize;
+      static auto wait_any(const xtd::array<wait_handle*>& wait_handles) -> xtd::usize;
       static auto wait_any(const xtd::array<wait_handle*>& wait_handles, int32 milliseconds_timeout) -> xtd::usize;
       /// @endcond
       
