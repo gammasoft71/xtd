@@ -463,7 +463,7 @@ namespace xtd::threading::tests {
     
     auto test_method_(start_without_thread_start) {
       auto thread = threading::thread {};
-      assert::throws<invalid_operation_exception>([&] {thread.start();});
+      assert::throws<thread_state_exception>([&] {thread.start();});
     }
     
     auto test_method_(start_any) {
