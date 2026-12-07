@@ -24,7 +24,7 @@ namespace xtd::threading::tests {
       xtd::usize min_completion_port_threads = 0;
       thread_pool::get_min_threads(min_worker_threads, min_completion_port_threads);
       assert::are_equal(environment::processor_count(), min_worker_threads);
-      assert::are_equal(1, min_completion_port_threads);
+      assert::are_equal(1_z, min_completion_port_threads);
     }
     
     auto test_method_(queue_user_work_item_one) {
