@@ -16,7 +16,7 @@ namespace xtd::threading::tests {
       xtd::usize max_completion_port_threads = 0;
       thread_pool::get_max_threads(max_worker_threads, max_completion_port_threads);
       assert::are_equal(environment::processor_count() * 25, max_worker_threads);
-      assert::are_equal(environment::processor_count() * 25, max_completion_port_threads);
+      assert::are_equal(environment::processor_count(), max_completion_port_threads);
     }
     
     auto test_method_(get_min_threads) {
@@ -24,15 +24,14 @@ namespace xtd::threading::tests {
       xtd::usize min_completion_port_threads = 0;
       thread_pool::get_min_threads(min_worker_threads, min_completion_port_threads);
       assert::are_equal(environment::processor_count(), min_worker_threads);
-      assert::are_equal(environment::processor_count(), min_completion_port_threads);
+      assert::are_equal(1, min_completion_port_threads);
     }
     
     auto test_method_(queue_user_work_item_one) {
       auto count = 0;
-      auto action = wait_callback {[&] {
-          interlocked::increment(count);
-        }};
-      thread_pool::queue_user_work_item(action);
+      thread_pool::queue_user_work_item([&] mutable {
+        interlocked::increment(count);
+      });
       thread::sleep(5);
       thread_pool::close();
       assert::are_equal(1, count);
