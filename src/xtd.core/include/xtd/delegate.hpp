@@ -547,7 +547,7 @@ namespace xtd {
     /// @par Examples
     /// The following examples shows hot tu use xtd::delegate::begin_invoke, xtd::delegate::end_invoke, xtd::delegate::invoke methods.
     /// @include delegate_begin_invoke.cpp
-    auto invoke(arguments_t&&... arguments) const -> result_t {return operator()(arguments...);}
+    auto invoke(arguments_t... arguments) const -> result_t {return operator()(arguments...);}
     
     /// @brief Determines whether this instance and another specified delegateType object have the same value.
     /// @param obj The delegateType to compare.
