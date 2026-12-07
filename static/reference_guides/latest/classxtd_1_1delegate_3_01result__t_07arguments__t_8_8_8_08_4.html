@@ -217,8 +217,8 @@ Public Methods</h2></td></tr>
 <tr class="memdesc:a4a42fa3a007266369b338484a2826c85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executes the method represented by the current delegate asynchronously on the thread that the control's underlying handle was created on.  <br /></td></tr>
 <tr class="memitem:a72e406b238d3ca66eedfb17f55ca8a6a" id="r_a72e406b238d3ca66eedfb17f55ca8a6a"><td class="memItemLeft"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a>&#160;</td><td class="memItemRight"><a class="el" href="#a72e406b238d3ca66eedfb17f55ca8a6a">end_invoke</a> (<a class="el" href="group__xtd__core.html#ga080226bd5ac480da97fe5cb486e6971d">async_result</a> async) -&gt; result_t</td></tr>
 <tr class="memdesc:a72e406b238d3ca66eedfb17f55ca8a6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retrieves the return value of the asynchronous operation represented by the async_result_invoke passed.  <br /></td></tr>
-<tr class="memitem:addd4caadf6b5cf63212a8a82b12186cb" id="r_addd4caadf6b5cf63212a8a82b12186cb"><td class="memItemLeft"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a>&#160;</td><td class="memItemRight"><a class="el" href="#addd4caadf6b5cf63212a8a82b12186cb">invoke</a> (arguments_t &amp;&amp;... arguments) const -&gt; result_t</td></tr>
-<tr class="memdesc:addd4caadf6b5cf63212a8a82b12186cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">invokes the method represented by the current delegate.  <br /></td></tr>
+<tr class="memitem:a712596e400cf4cf078b72ace65308ff1" id="r_a712596e400cf4cf078b72ace65308ff1"><td class="memItemLeft"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a>&#160;</td><td class="memItemRight"><a class="el" href="#a712596e400cf4cf078b72ace65308ff1">invoke</a> (arguments_t... arguments) const -&gt; result_t</td></tr>
+<tr class="memdesc:a712596e400cf4cf078b72ace65308ff1"><td class="mdescLeft">&#160;</td><td class="mdescRight">invokes the method represented by the current delegate.  <br /></td></tr>
 <tr class="memitem:a9f42104090b1bcf126968a21f440a6a5" id="r_a9f42104090b1bcf126968a21f440a6a5"><td class="memItemLeft"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9f42104090b1bcf126968a21f440a6a5">equals</a> (const <a class="el" href="classxtd_1_1object.html#ad2cab851376bb6ca085b567bf5da0f5f">object</a> &amp;obj) const noexcept -&gt; bool override</td></tr>
 <tr class="memdesc:a9f42104090b1bcf126968a21f440a6a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Determines whether this instance and another specified delegateType object have the same value.  <br /></td></tr>
 <tr class="memitem:a8b62b9c99e091ca3cd19847261dffc81" id="r_a8b62b9c99e091ca3cd19847261dffc81"><td class="memItemLeft"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8b62b9c99e091ca3cd19847261dffc81">equals</a> (const <a class="el" href="#a48e7f8820ffa576ecef7111f8b3d83e0">delegate</a> &amp;other) const noexcept -&gt; bool override</td></tr>
@@ -872,8 +872,8 @@ template&lt;typename result_t, typename ... arguments_t&gt; </div>
 
 </div>
 </div>
-<a id="addd4caadf6b5cf63212a8a82b12186cb" name="addd4caadf6b5cf63212a8a82b12186cb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#addd4caadf6b5cf63212a8a82b12186cb">&#9670;&#160;</a></span>invoke()</h2>
+<a id="a712596e400cf4cf078b72ace65308ff1" name="a712596e400cf4cf078b72ace65308ff1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a712596e400cf4cf078b72ace65308ff1">&#9670;&#160;</a></span>invoke()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -886,7 +886,7 @@ template&lt;typename result_t, typename ... arguments_t&gt; </div>
         <tr>
           <td class="memname"><a class="el" href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a> xtd::delegate&lt; result_t(arguments_t...)&gt;::invoke </td>
           <td>(</td>
-          <td class="paramtype">arguments_t &amp;&amp;...</td>          <td class="paramname"><span class="paramname"><em>arguments</em></span></td><td>)</td>
+          <td class="paramtype">arguments_t...</td>          <td class="paramname"><span class="paramname"><em>arguments</em></span></td><td>)</td>
           <td> const -&gt; result_t</td>
         </tr>
       </table>
