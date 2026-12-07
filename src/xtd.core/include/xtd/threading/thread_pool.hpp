@@ -114,11 +114,23 @@ namespace xtd {
       static auto close() -> void;
       
       /// @brief Retrieves the difference between the maximum number of thread pool threads returned by the GetMaxThreads method, and the number currently active.
+      /// @return worker_threads The number of available worker threads and completion_port_threads The number of available asynchronous I/O threads.
+      /// @remarks When xtd::threading::thread_pool::get_available_threads returns, the variable specified by worker_threads contains the number of additional worker threads that can be started, and the variable specified by completion_port_threads contains the number of additional asynchronous I/O threads that can be started.
+      [[nodiscard]] static auto get_available_threads() -> std::tuple<xtd::usize, xtd::usize>;
+      /// @brief Retrieves the difference between the maximum number of thread pool threads returned by the GetMaxThreads method, and the number currently active.
       /// @param worker_threads The number of available worker threads
       /// @param completion_port_threads The number of available asynchronous I/O threads.
       /// @remarks When xtd::threading::thread_pool::get_available_threads returns, the variable specified by worker_threads contains the number of additional worker threads that can be started, and the variable specified by completion_port_threads contains the number of additional asynchronous I/O threads that can be started.
       static auto get_available_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) -> void;
-      
+
+
+      /// @brief Retrieves the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
+      /// @param worker_threads The maximum number of worker threads in the thread pool.
+      /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
+      /// @remarks When GetMaxThreads returns, the variable specified by worker_threads contains the maximum number of worker threads allowed in the thread pool, and the variable specified by completion_port_threads contains the maximum number of asynchronous I/O threads allowed in the thread pool.
+      /// @remarks You can use the xtd::threading::thread_pool::get_available_threads method to determine the actual number of threads in the thread pool at any given time.
+      /// @remarks You can use the xtd::threading::thread_pool::set_max_threads to set the maximum number of worker threads and asynchronous I/O threads in the thread pool.
+      [[nodiscard]] static auto get_max_threads() -> std::tuple<xtd::usize, xtd::usize>;
       /// @brief Retrieves the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
       /// @param worker_threads The maximum number of worker threads in the thread pool.
       /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
@@ -127,6 +139,10 @@ namespace xtd {
       /// @remarks You can use the xtd::threading::thread_pool::set_max_threads to set the maximum number of worker threads and asynchronous I/O threads in the thread pool.
       static auto get_max_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) -> void;
       
+      /// @brief Retrieves the number of idle threads the thread pool maintains in anticipation of new requests. Always 0 for both.
+      /// @param worker_threads The maximum number of worker threads in the thread pool.
+      /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
+      [[nodiscard]] static auto get_min_threads() -> std::tuple<xtd::usize, xtd::usize>;
       /// @brief Retrieves the number of idle threads the thread pool maintains in anticipation of new requests. Always 0 for both.
       /// @param worker_threads The maximum number of worker threads in the thread pool.
       /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.

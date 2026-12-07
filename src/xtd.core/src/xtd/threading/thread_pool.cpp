@@ -47,19 +47,34 @@ void thread_pool::close() {
   join_all();
 }
 
+auto thread_pool::get_available_threads() -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(max_threads_ - static_data_.thread_pool_items.count(), static_data_.thread_pool_asynchronous_io_items.count());
+}
+
 void thread_pool::get_available_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
-  worker_threads = max_threads_ - static_data_.thread_pool_items.count();
-  completion_port_threads = max_asynchronous_io_threads_ - static_data_.thread_pool_asynchronous_io_items.count();
+  auto [w, c] = get_available_threads();
+  worker_threads = w;
+  completion_port_threads = c;
+}
+
+auto thread_pool::get_max_threads() -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(max_threads_, max_asynchronous_io_threads_);
 }
 
 void thread_pool::get_max_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
-  worker_threads = max_threads_;
-  completion_port_threads = max_asynchronous_io_threads_;
+  auto [w, c] = get_max_threads();
+  worker_threads = w;
+  completion_port_threads = c;
+}
+
+auto thread_pool::get_min_threads() -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(min_threads_, min_asynchronous_io_threads_);
 }
 
 void thread_pool::get_min_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
-  worker_threads = min_threads_;
-  completion_port_threads = min_asynchronous_io_threads_;
+  auto [w, c] = get_min_threads();
+  worker_threads = w;
+  completion_port_threads = c;
 }
 
 void thread_pool::join_all() {
