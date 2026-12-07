@@ -3,12 +3,10 @@
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
 #include "registered_wait_handle.hpp"
-#include "semaphore.hpp"
 #include "thread.hpp"
 #include "wait_callback.hpp"
 #include "wait_or_timer_callback.hpp"
 #include "../core_export.hpp"
-#include "../new_ptr.hpp"
 #include "../static.hpp"
 #include "../time_span.hpp"
 #include "../types.hpp"
@@ -17,6 +15,10 @@
 namespace xtd {
   /// @brief The xtd::threading namespace provides classes and interfaces that enable multithreaded programming. In addition to classes for synchronizing thread activities and access to data ( xtd::threading::mutex, xtd::threading::monitor, xtd::threading::interlocked, xtd::threading::auto_reset_event, and so on), this namespace includes a xtd::threading::thread_pool class that allows you to use a pool of system-supplied threads, and a xtd::threading::timer class that executes callback methods on thread pool threads.
   namespace threading {
+    /// @cond
+    class registered_wait_handle;
+    /// @endcond
+    
     /// @brief Provides a pool of threads that can be used to execute tasks, post work items, process asynchronous I/O, wait on behalf of other threads, and process timers.
     /// ```cpp
     /// class core_export_ thread_pool static_
@@ -49,59 +51,7 @@ namespace xtd {
     /// @note When demand is low, the actual number of thread pool threads can fall below the minimum values.
     /// @remarks You can use the xtd::threading::thread_pool::get_min_threads method to obtain these minimum values.
     /// @warning You can use the xtd::threading::thread_pool::set_min_threads method to increase the minimum number of threads. However, unnecessarily increasing these values can cause performance problems. If too many tasks start at the same time, all of them might appear to be slow. In most cases the thread pool will perform better with its own algorithm for allocating threads.
-    class core_export_ thread_pool static_ {
-      friend class registered_wait_handle;
-      
-      struct static_data;
-      
-      template<typename callback_t>
-      class thread_item : public object {
-        struct sdata {
-          sdata() = default;
-          sdata(sdata&&) = default;
-          sdata(const sdata&) = default;
-          sdata& operator =(sdata&&) = default;
-          sdata& operator =(const sdata&) = default;
-          sdata(const callback_t& callback) : callback {callback} {}
-          sdata(const callback_t& callback, const xtd::any_object& state) : callback {callback}, state {state} {}
-          sdata(const callback_t& callback, const xtd::any_object& state, wait_handle* wait_object, int32 milliseconds_timeout_interval, bool execute_only_once) : callback {callback}, state {state}, wait_object {wait_object}, milliseconds_timeout_interval {milliseconds_timeout_interval}, execute_only_once {execute_only_once} {}
-          
-          callback_t callback;
-          xtd::any_object state;
-          wait_handle* wait_object = null;
-          int32 milliseconds_timeout_interval;
-          bool execute_only_once = true;
-          bool unregistered = false;
-        };
-        
-      public:
-        thread_item() = default;
-        thread_item(thread_item&&) = default;
-        thread_item(const thread_item& other) {*data = *other.data;}
-        thread_item& operator =(thread_item&&) = default;
-        thread_item& operator =(const thread_item& other) {*data = *other.data; return *this;}
-        thread_item(const callback_t& callback) : data {xtd::new_ptr<sdata>(callback)} {}
-        thread_item(const callback_t& callback, const xtd::any_object& state) : data {xtd::new_ptr<sdata>(callback, state)} {}
-        thread_item(const callback_t& callback, const xtd::any_object& state, wait_handle& wait_object, int32 milliseconds_timeout_interval, bool execute_only_once) : data {xtd::new_ptr<sdata>(callback, state, &wait_object, milliseconds_timeout_interval, execute_only_once)} {}
-        
-        [[nodiscard]] auto execute_only_once() const noexcept -> bool {return data->execute_only_once;}
-        [[nodiscard]] auto milliseconds_timeout_interval() const noexcept -> int32 {return data->milliseconds_timeout_interval;}
-        [[nodiscard]] auto unregistered() const noexcept -> bool {return data->unregistered;}
-        auto unregistered(bool value) noexcept -> void {data->unregistered = value;}
-        auto wait_object() noexcept -> wait_handle* {return data->wait_object;}
-        
-        auto run() -> void {data->callback(data->state);}
-        auto run(bool timeout) -> void {data->callback(data->state, timeout);}
-        
-      private:
-        ptr<sdata> data = xtd::new_ptr<sdata>();
-      };
-      
-      using thread_pool_item = thread_item<wait_callback>;
-      using thread_pool_asynchronous_io_item = thread_item<wait_or_timer_callback>;
-      using thread_pool_item_collection = xtd::collections::generic::list<thread_pool_item>;
-      using thread_pool_asynchronous_io_item_collection = xtd::collections::generic::list<thread_pool_asynchronous_io_item>;
-      
+    class core_export_ thread_pool : public xtd::static_object {
     public:
       /// @name Public Static Methods
       
@@ -114,39 +64,36 @@ namespace xtd {
       static auto close() -> void;
       
       /// @brief Retrieves the difference between the maximum number of thread pool threads returned by the GetMaxThreads method, and the number currently active.
-      /// @return worker_threads The number of available worker threads and completion_port_threads The number of available asynchronous I/O threads.
+      /// @return The number of available worker threads and the number of available asynchronous I/O threads.
       /// @remarks When xtd::threading::thread_pool::get_available_threads returns, the variable specified by worker_threads contains the number of additional worker threads that can be started, and the variable specified by completion_port_threads contains the number of additional asynchronous I/O threads that can be started.
-      [[nodiscard]] static auto get_available_threads() -> std::tuple<xtd::usize, xtd::usize>;
+      [[nodiscard]] static auto get_available_threads() noexcept -> std::tuple<xtd::usize, xtd::usize>;
       /// @brief Retrieves the difference between the maximum number of thread pool threads returned by the GetMaxThreads method, and the number currently active.
       /// @param worker_threads The number of available worker threads
       /// @param completion_port_threads The number of available asynchronous I/O threads.
       /// @remarks When xtd::threading::thread_pool::get_available_threads returns, the variable specified by worker_threads contains the number of additional worker threads that can be started, and the variable specified by completion_port_threads contains the number of additional asynchronous I/O threads that can be started.
-      static auto get_available_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) -> void;
-
-
+      static auto get_available_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) noexcept -> void;
+      
+      /// @brief Retrieves the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
+      /// @return The worker_threads The maximum number of worker threads in the thread pool and the maximum number of asynchronous I/O threads in the thread pool.
+      /// @remarks When GetMaxThreads returns, the variable specified by worker_threads contains the maximum number of worker threads allowed in the thread pool, and the variable specified by completion_port_threads contains the maximum number of asynchronous I/O threads allowed in the thread pool.
+      /// @remarks You can use the xtd::threading::thread_pool::get_available_threads method to determine the actual number of threads in the thread pool at any given time.
+      /// @remarks You can use the xtd::threading::thread_pool::set_max_threads to set the maximum number of worker threads and asynchronous I/O threads in the thread pool.
+      [[nodiscard]] static auto get_max_threads() noexcept -> std::tuple<xtd::usize, xtd::usize>;
       /// @brief Retrieves the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
       /// @param worker_threads The maximum number of worker threads in the thread pool.
       /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
       /// @remarks When GetMaxThreads returns, the variable specified by worker_threads contains the maximum number of worker threads allowed in the thread pool, and the variable specified by completion_port_threads contains the maximum number of asynchronous I/O threads allowed in the thread pool.
       /// @remarks You can use the xtd::threading::thread_pool::get_available_threads method to determine the actual number of threads in the thread pool at any given time.
       /// @remarks You can use the xtd::threading::thread_pool::set_max_threads to set the maximum number of worker threads and asynchronous I/O threads in the thread pool.
-      [[nodiscard]] static auto get_max_threads() -> std::tuple<xtd::usize, xtd::usize>;
-      /// @brief Retrieves the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
-      /// @param worker_threads The maximum number of worker threads in the thread pool.
-      /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
-      /// @remarks When GetMaxThreads returns, the variable specified by worker_threads contains the maximum number of worker threads allowed in the thread pool, and the variable specified by completion_port_threads contains the maximum number of asynchronous I/O threads allowed in the thread pool.
-      /// @remarks You can use the xtd::threading::thread_pool::get_available_threads method to determine the actual number of threads in the thread pool at any given time.
-      /// @remarks You can use the xtd::threading::thread_pool::set_max_threads to set the maximum number of worker threads and asynchronous I/O threads in the thread pool.
-      static auto get_max_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) -> void;
+      static auto get_max_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) noexcept -> void;
       
       /// @brief Retrieves the number of idle threads the thread pool maintains in anticipation of new requests. Always 0 for both.
-      /// @param worker_threads The maximum number of worker threads in the thread pool.
-      /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
-      [[nodiscard]] static auto get_min_threads() -> std::tuple<xtd::usize, xtd::usize>;
+      /// @return The maximum number of worker threads in the thread pool and the maximum number of asynchronous I/O threads in the thread pool.
+      [[nodiscard]] static auto get_min_threads() noexcept -> std::tuple<xtd::usize, xtd::usize>;
       /// @brief Retrieves the number of idle threads the thread pool maintains in anticipation of new requests. Always 0 for both.
       /// @param worker_threads The maximum number of worker threads in the thread pool.
       /// @param completion_port_threads The maximum number of asynchronous I/O threads in the thread pool.
-      static auto get_min_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) -> void;
+      static auto get_min_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) noexcept -> void;
       
       /// @brief Join all resources and worker threads.
       /// @remarks The join_all method waits for the end of running worker threads, but will not wait for unstarted worker threads.
@@ -159,28 +106,21 @@ namespace xtd {
       /// @return `true` if all threads have terminated; `false` if all threads have not terminated after the amount of time specified by the timeout parameter has elapsed.
       /// @remarks If one or more threads are not joinable, they will be skipped.
       /// @remarks You can use this method to ensure that all pending threads are closed, and that resources are also closed.
-      static auto join_all(int32 milliseconds_timeout) -> bool;
+      static auto join_all(xtd::int32 milliseconds_timeout) -> bool;
       /// @brief Join all resources and worker threads.
       /// @param timeout A xtd::time_span set to the amount of time to wait for all threads to terminate.
       /// @return `true` if all threads have terminated; `false` if all threads have not terminated after the amount of time specified by the timeout parameter has elapsed.
       /// @remarks If one or more threads are not joinable, they will be skipped.
       /// @remarks You can use this method to ensure that all pending threads are closed, and that resources are also closed.
-      static auto join_all(const time_span& timeout) -> bool;
+      static auto join_all(const xtd::time_span& timeout) -> bool;
       
       /// @brief Queues a method for execution. The method executes when a thread pool thread becomes available.
       /// @param callback A pointer function that represents the method to be executed.
-      static auto queue_user_work_item(const wait_callback& callback) -> void;
+      static auto queue_user_work_item(const xtd::threading::wait_callback& callback) -> void;
       /// @brief Queues a method for execution. The method executes when a thread pool thread becomes available.
       /// @param callback A pointer function that represents the method to be executed.
       /// @param state An object containing data to be used by the method.
-      static auto queue_user_work_item(const wait_callback& callback, const xtd::any_object& state) -> void;
-      
-      /// @cond
-      template<typename callback_t>
-      static auto queue_user_work_item(callback_t callback) -> void {queue_user_work_item(wait_callback {callback});}
-      template<typename callback_t>
-      static auto queue_user_work_item(callback_t callback, const xtd::any_object& state) -> void {queue_user_work_item(wait_callback {callback}, state);}
-      /// @endcond
+      static auto queue_user_work_item(const xtd::threading::wait_callback& callback, const xtd::any_object& state) -> void;
       
       /// @brief Registers a delegate to wait for a xtd::threading::wait_handle, specifying a 32-bit signed integer for the time-out in milliseconds.
       /// @param wait_object The xtd::threading::wait_handle to register. Use a xtd::threading::wait_handle other than Mutex
@@ -190,7 +130,7 @@ namespace xtd {
       /// @param execute_only_once `true` to indicate that the thread will no longer wait on the wait_object parameter after the callback has been called; `false` to indicate that the timer is reset every time the wait operation completes until the wait is unregistered.
       /// @return registered_wait_handle The xtd::threading::registered_wait_handle that encapsulates the native handle.
       /// @exception xtd::argument_out_of_range_exception The milliseconds_timeout_interval parameter is less than -1.
-      static auto register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const xtd::any_object& state, int32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle;
+      static auto register_wait_for_single_object(xtd::threading::wait_handle& wait_object, const xtd::threading::wait_or_timer_callback& callback, const xtd::any_object& state, xtd::int32 milliseconds_timeout_interval, bool execute_only_once) -> xtd::threading::registered_wait_handle;
       /// @brief Registers a delegate to wait for a xtd::threading::wait_handle, specifying a 32-bit signed integer for the time-out in milliseconds.
       /// @param wait_object The xtd::threading::wait_handle to register. Use a xtd::threading::wait_handle other than Mutex
       /// @param callback A pointer function to call when the wait_object parameter is signaled.
@@ -199,7 +139,7 @@ namespace xtd {
       /// @param execute_only_once `true` to indicate that the thread will no longer wait on the wait_object parameter after the callback has been called; `false` to indicate that the timer is reset every time the wait operation completes until the wait is unregistered.
       /// @return registered_wait_handle The xtd::threading::registered_wait_handle that encapsulates the native handle.
       /// @exception xtd::argument_out_of_range_exception The milliseconds_timeout_interval parameter is less than -1.
-      static auto register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const xtd::any_object& state, int64 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle;
+      static auto register_wait_for_single_object(xtd::threading::wait_handle& wait_object, const xtd::threading::wait_or_timer_callback& callback, const xtd::any_object& state, xtd::int64 milliseconds_timeout_interval, bool execute_only_once) -> xtd::threading::registered_wait_handle;
       /// @brief Registers a delegate to wait for a xtd::threading::wait_handle, specifying a 32-bit signed integer for the time-out in milliseconds.
       /// @param wait_object The xtd::threading::wait_handle to register. Use a xtd::threading::wait_handle other than Mutex
       /// @param callback A pointer function to call when the wait_object parameter is signaled.
@@ -208,7 +148,7 @@ namespace xtd {
       /// @param execute_only_once `true` to indicate that the thread will no longer wait on the wait_object parameter after the callback has been called; `false` to indicate that the timer is reset every time the wait operation completes until the wait is unregistered.
       /// @return registered_wait_handle The xtd::threading::registered_wait_handle that encapsulates the native handle.
       /// @exception xtd::argument_out_of_range_exception The milliseconds_timeout_interval parameter is less than -1.
-      static auto register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const xtd::any_object& state, const time_span& timeout, bool execute_only_once) -> registered_wait_handle;
+      static auto register_wait_for_single_object(xtd::threading::wait_handle& wait_object, const xtd::threading::wait_or_timer_callback& callback, const xtd::any_object& state, const xtd::time_span& timeout, bool execute_only_once) -> xtd::threading::registered_wait_handle;
       /// @brief Registers a delegate to wait for a xtd::threading::wait_handle, specifying a 32-bit signed integer for the time-out in milliseconds.
       /// @param wait_object The xtd::threading::wait_handle to register. Use a xtd::threading::wait_handle other than Mutex
       /// @param callback A pointer function to call when the wait_object parameter is signaled.
@@ -217,18 +157,7 @@ namespace xtd {
       /// @param execute_only_once `true` to indicate that the thread will no longer wait on the wait_object parameter after the callback has been called; `false` to indicate that the timer is reset every time the wait operation completes until the wait is unregistered.
       /// @return registered_wait_handle The xtd::threading::registered_wait_handle that encapsulates the native handle.
       /// @exception xtd::argument_out_of_range_exception The milliseconds_timeout_interval parameter is less than -1.
-      static auto register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const xtd::any_object& state, uint32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle;
-      
-      /// @cond
-      template<typename callback_t>
-      static auto register_wait_for_single_object(wait_handle& wait_object, callback_t callback, const xtd::any_object& state, int32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {return register_wait_for_single_object(wait_object, wait_or_timer_callback {callback}, state, milliseconds_timeout_interval, execute_only_once);}
-      template<typename callback_t>
-      static auto register_wait_for_single_object(wait_handle& wait_object, callback_t callback, const xtd::any_object& state, int64 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {return register_wait_for_single_object(wait_object, wait_or_timer_callback {callback}, state, milliseconds_timeout_interval, execute_only_once);}
-      template<typename callback_t>
-      static auto register_wait_for_single_object(wait_handle& wait_object, callback_t callback, const xtd::any_object& state, const time_span& timeout, bool execute_only_once) -> registered_wait_handle {return register_wait_for_single_object(wait_object, wait_or_timer_callback {callback}, state, timeout, execute_only_once);}
-      template<typename callback_t>
-      static auto register_wait_for_single_object(wait_handle& wait_object, callback_t callback, const xtd::any_object& state, uint32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {return register_wait_for_single_object(wait_object, wait_or_timer_callback {callback}, state, milliseconds_timeout_interval, execute_only_once);}
-      /// @endcond
+      static auto register_wait_for_single_object(xtd::threading::wait_handle& wait_object, const xtd::threading::wait_or_timer_callback& callback, const xtd::any_object& state, xtd::uint32 milliseconds_timeout_interval, bool execute_only_once) -> xtd::threading::registered_wait_handle;
       
       /// @brief Sets the number of requests to the thread pool that can be active concurrently. All requests above that number remain queued until thread pool threads become available.
       /// @param worker_threads The maximum number of worker threads in the thread pool.
@@ -244,21 +173,14 @@ namespace xtd {
       /// @}
       
     private:
-      friend class xtd::threading::thread;
-      static auto asynchronous_io_run() -> void;
-      static auto create_thread() -> void;
-      static auto create_asynchronous_io_thread() -> void;
-      static auto initialize_min_threads() -> void;
-      static auto initialize_min_asynchronous_io_threads() -> void;
-      static auto join_all_threads(int32 milliseconds_timeout) -> bool;
-      static auto join_all_asynchronous_io_threads(int32 milliseconds_timeout) -> bool;
-      static auto run() -> void;
-      
-      static xtd::usize max_threads_;
-      static xtd::usize max_asynchronous_io_threads_;
-      static xtd::usize min_threads_;
-      static xtd::usize min_asynchronous_io_threads_;
-      static static_data static_data_;
+      friend class registered_wait_handle;
+      struct async_worker_item;
+      struct user_worker_item;
+      struct async_worker_thread;
+      struct user_worker_thread;
+      template<typename worker_thread_t>
+      class workers;
+      struct gate;
     };
   }
 }

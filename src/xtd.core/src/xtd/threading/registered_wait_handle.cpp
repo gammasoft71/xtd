@@ -1,21 +1,4 @@
 #include "../../../include/xtd/threading/registered_wait_handle.hpp"
-#include "../../../include/xtd/threading/thread_pool.hpp"
 
-using namespace xtd;
-using namespace xtd::threading;
-
-bool registered_wait_handle::unregister() {
-  if (item_ == 0) return false;
-  
-  auto item = reinterpret_cast<thread_pool::thread_pool_asynchronous_io_item*>(item_);
-  item->unregistered(true);
-  return item->wait_object()->signal();
-}
-
-bool registered_wait_handle::unregister(wait_handle& wait_object) {
-  if (item_ == 0) return false;
-  
-  auto item = reinterpret_cast<thread_pool::thread_pool_asynchronous_io_item*>(item_);
-  item->unregistered(true);
-  return wait_object.signal();
-}
+// The `auto registered_wait_handle::unregister() -> bool;` and `auto registered_wait_handle::unregister(wait_handle& wait_object) -> bool` definitions are in `thread_pool.cpp` file.
+// Because the `xtd::threading::thread_pool::async_worker_item` class needed for unregistetration is only defined in `thread_pool.cpp` file.

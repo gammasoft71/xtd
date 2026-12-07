@@ -1,252 +1,369 @@
-#include "../../../include/xtd/threading/manual_reset_event.hpp"
 #include "../../../include/xtd/threading/thread_pool.hpp"
-#include "../../../include/xtd/diagnostics/debug.hpp"
-#include "../../../include/xtd/as.hpp"
+#include "../../../include/xtd/collections/concurrent/concurrent_bag.hpp"
+#include "../../../include/xtd/collections/concurrent/concurrent_queue.hpp"
+#include "../../../include/xtd/threading/auto_reset_event.hpp"
+#include "../../../include/xtd/threading/lock_guard.hpp"
+#include "../../../include/xtd/threading/registered_wait_handle.hpp"
+#include "../../../include/xtd/threading/thread.hpp"
 #include "../../../include/xtd/environment.hpp"
-#include "../../../include/xtd/index.hpp"
-#include "../../../include/xtd/lock.hpp"
-#include <mutex>
+#include "../../../include/xtd/optional"
 
 using namespace xtd;
-using namespace xtd::collections::generic;
 using namespace xtd::threading;
+using namespace xtd::collections::concurrent;
 
-using asynchronous_io_thread_list = list<thread>;
-using thread_list = list<thread>;
-
-xtd::usize thread_pool::max_threads_ = environment::processor_count() * 25;
-xtd::usize thread_pool::max_asynchronous_io_threads_ = environment::processor_count() * 25;
-xtd::usize thread_pool::min_threads_ = environment::processor_count();
-xtd::usize thread_pool::min_asynchronous_io_threads_ = environment::processor_count();
-
-struct thread_pool::static_data {
-  threading::semaphore asynchronous_io_semaphore = threading::semaphore(0, as<int32>(thread_pool::max_asynchronous_io_threads_));
-  asynchronous_io_thread_list asynchronous_io_threads;
-  manual_reset_event close_asynchronous_io_threads_manual_reset_event {false};
-  manual_reset_event close_threads_manual_reset_event {false};
-  threading::semaphore semaphore = threading::semaphore(0, as<int32>(thread_pool::max_threads_));
-  thread_list threads;
-  thread_pool_item_collection thread_pool_items;
-  object thread_pool_items_sync_root;
-  thread_pool_asynchronous_io_item_collection thread_pool_asynchronous_io_items;
-  object thread_pool_asynchronous_io_items_sync_root;
-  
-  ~static_data() {
-    close_asynchronous_io_threads_manual_reset_event.set();
-    close_threads_manual_reset_event.set();
-    for (auto& thread : threads)
-      thread.close();
-    for (auto& asynchronous_io_thread : asynchronous_io_threads)
-      asynchronous_io_thread.close();
-  }
+struct thread_pool::async_worker_item {
+  wait_or_timer_callback callback;
+  bool execute_only_once = true;
+  int32 milliseconds_timeout_interval = timeout::infinite;
+  any_object state;
+  bool unregistered = false;
+  wait_handle* wait_object = null;
 };
 
-thread_pool::static_data thread_pool::static_data_ {};
+struct thread_pool::user_worker_item {
+  wait_callback callback;
+  any_object state;
+};
 
-void thread_pool::close() {
+struct thread_pool::async_worker_thread {
+  auto_reset_event run_event;
+  auto_reset_event cancel_event;
+  ptr<async_worker_thread> self;
+  xtd::optional<threading::thread> thread;
+  ptr<async_worker_item> worker;
+  
+  async_worker_thread() = delete;
+  async_worker_thread(const ptr<async_worker_item>& worker) : worker {worker} {
+    thread = threading::thread {thread_start {*this, &async_worker_thread::thread_proc}};
+    thread->name("xtd TP worker");
+    thread->is_background(true);
+    thread->is_thread_pool_thread(true);
+    thread->start();
+  }
+  
+private:
+  auto thread_proc() -> void;
+};
+
+struct thread_pool::user_worker_thread {
+  auto_reset_event run_event;
+  auto_reset_event cancel_event;
+  ptr<user_worker_thread> self;
+  bool timed_out = false;
+  xtd::optional<threading::thread> thread;
+  ptr<user_worker_item> worker;
+  
+  user_worker_thread() = delete;
+  user_worker_thread(const ptr<user_worker_item>& worker) : worker {worker} {
+    thread = threading::thread {thread_start {*this, &user_worker_thread::thread_proc}};
+    thread->name("xtd TP worker");
+    thread->is_background(true);
+    thread->is_thread_pool_thread(true);
+    thread->start();
+  }
+  
+private:
+  auto thread_proc() -> void;
+};
+
+template<typename worker_thread_t>
+class thread_pool::workers {
+public:
+  //workers() = default;
+  
+  [[nodiscard]] auto count() const noexcept -> usize {return worker_threads_.count();}
+  
+  [[nodiscard]] auto maximum_size() const noexcept -> usize {return maximum_size_;}
+  [[nodiscard]] auto minimum_size() const noexcept -> usize {return minimum_size_;}
+  auto maximum_size(usize value) noexcept -> workers& {
+    maximum_size_ = value;
+    if (minimum_size_ > value) maximum_size(value);
+    return *this;
+  }
+  
+  auto minimum_size(usize value) noexcept -> workers& {
+    minimum_size_ = value;
+    if (maximum_size_ < value) maximum_size(value);
+    return *this;
+  }
+  
+  auto add(const worker_thread_t& worker) {
+    worker_threads_.add(worker);
+  }
+  
+  auto cancel() -> void {
+    cancel(timeout::infinite);
+  }
+  
+  auto cancel(int32 timeout) -> bool {
+    if (worker_threads_.count()) {
+      for (auto worker_thread : worker_threads_) {
+        if (!worker_thread->thread) continue;
+        worker_thread->thread->is_background(false);
+        worker_thread->thread->is_thread_pool_thread(false);
+        if (!worker_thread->thread->join(timeout)) {
+          worker_thread->thread->is_background(true);
+          worker_thread->thread->is_thread_pool_thread(true);
+          return false;
+        }
+        worker_thread->thread.reset();
+      }
+    }
+    return true;
+  }
+  
+  auto remove(worker_thread_t& worker) {
+    worker_threads_.try_take(worker);
+  }
+  
+private:
+  usize maximum_size_ = 1;
+  usize minimum_size_ = 1;
+  concurrent_bag<worker_thread_t> worker_threads_;
+};
+
+struct thread_pool::gate {
+public:
+  auto cancel() -> void {
+    cancel(timeout::infinite);
+  }
+  
+  auto cancel(int32 timeout) -> bool {
+    if (!thread_) return false;
+    
+    async_works.cancel(timeout);
+    user_works.cancel(timeout);
+    
+    thread_->is_background(false);
+    thread_->is_thread_pool_thread(false);
+    cancel_event.set();
+    if (!thread_->join(timeout)) {
+      thread_->is_background(true);
+      thread_->is_thread_pool_thread(true);
+      return false;
+    }
+    thread_.reset();
+    return true;
+  }
+  
+  auto refresh() {
+    create_thread();
+    run_event.set();
+  }
+  
+  static auto get() -> gate& {
+    static auto gate = thread_pool::gate {};
+    return gate;
+  }
+  
+  concurrent_queue<sptr<async_worker_item>> async_worker_items;
+  concurrent_queue<sptr<user_worker_item>> user_worker_items;
+  workers<ptr<thread_pool::async_worker_thread>> async_works;
+  workers<ptr<thread_pool::user_worker_thread>> user_works;
+  
+private:
+  gate() {
+    async_works.minimum_size(1);
+    async_works.maximum_size(environment::processor_count());
+
+    user_works.minimum_size(environment::processor_count());
+    user_works.maximum_size(environment::processor_count() * 25);
+    create_thread();
+  }
+  
+  ~gate() {
+    cancel();
+  }
+  
+  auto create_thread() -> void {
+    lock_guard_(sync_root) {
+      if (thread_) break;
+      thread_ = thread {thread_start {*this, &thread_pool::gate::thread_proc}};
+      thread_->name("xtd TP gate");
+      thread_->is_background(true);
+      thread_->is_thread_pool_thread(true);
+      thread_->start();
+    }
+  }
+  
+  auto thread_proc() -> void;
+  
+  auto_reset_event cancel_event;
+  auto_reset_event run_event;
+  object sync_root;
+  xtd::optional<thread> thread_;
+};
+
+auto thread_pool::async_worker_thread::thread_proc() -> void {
+  do {
+    auto wait_result = wait_handle::wait_any({cancel_event, run_event}, worker->milliseconds_timeout_interval);
+    if (wait_result == 0) return;
+
+    worker->callback.invoke(worker->state, wait_result == wait_handle::wait_timeout);
+  } while(!worker->execute_only_once && !worker->unregistered);
+}
+
+auto thread_pool::user_worker_thread::thread_proc() -> void {
+  auto wait_result = wait_handle::wait_any(cancel_event, run_event);
+  if (wait_result == 0) return;
+  worker->callback.invoke(worker->state);
+  
+  if (gate::get().user_worker_items.count()) {
+    if (self) gate::get().user_works.remove(self);
+  } else {
+    auto worker_item = new_ptr<user_worker_item>();
+    if (!gate::get().user_worker_items.try_dequeue(worker_item)) {
+      if (self) gate::get().user_works.remove(self);
+    } else {
+      auto worker_thread = new_ptr<user_worker_thread>(worker_item);
+      worker_thread->self = worker_thread;
+      gate::get().user_works.add(worker_thread);
+      worker_thread->run_event.set();
+    }
+  }
+}
+
+auto thread_pool::gate::thread_proc() -> void {
+  while (true) {
+    auto wait_result = wait_handle::wait_any(cancel_event, run_event);
+    if (wait_result == 0) break;
+    
+    while (user_worker_items.count()) {
+      if (user_works.count() >= user_works.maximum_size()) break;
+      auto worker_item = new_ptr<user_worker_item>();
+      if (!user_worker_items.try_dequeue(worker_item)) break;
+      auto worker_thread = new_ptr<user_worker_thread>(worker_item);
+      user_works.add(worker_thread);
+      worker_thread->run_event.set();
+    }
+    
+    while (async_worker_items.count()) {
+      if (async_works.count() >= async_works.maximum_size()) break;
+      auto worker_item = new_ptr<async_worker_item>();
+      if (!async_worker_items.try_dequeue(worker_item)) break;
+      auto worker_thread = new_ptr<async_worker_thread>(worker_item);
+      async_works.add(worker_thread);
+      worker_thread->run_event.set();
+    }
+  }
+}
+
+auto thread_pool::close() -> void {
   join_all();
 }
 
-auto thread_pool::get_available_threads() -> std::tuple<xtd::usize, xtd::usize> {
-  return std::make_tuple(max_threads_ - static_data_.thread_pool_items.count(), static_data_.thread_pool_asynchronous_io_items.count());
+auto thread_pool::get_available_threads() noexcept -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(gate::get().user_works.maximum_size() - gate::get().user_works.count(), gate::get().async_works.maximum_size() - gate::get().async_works.count());
 }
 
-void thread_pool::get_available_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
+auto thread_pool::get_available_threads(usize& worker_threads, usize& completion_port_threads) noexcept -> void {
   auto [w, c] = get_available_threads();
   worker_threads = w;
   completion_port_threads = c;
 }
 
-auto thread_pool::get_max_threads() -> std::tuple<xtd::usize, xtd::usize> {
-  return std::make_tuple(max_threads_, max_asynchronous_io_threads_);
+auto thread_pool::get_max_threads() noexcept -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(gate::get().user_works.maximum_size(), gate::get().async_works.maximum_size());
 }
-
-void thread_pool::get_max_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
+auto thread_pool::get_max_threads(usize& worker_threads, usize& completion_port_threads) noexcept -> void {
   auto [w, c] = get_max_threads();
   worker_threads = w;
   completion_port_threads = c;
 }
 
-auto thread_pool::get_min_threads() -> std::tuple<xtd::usize, xtd::usize> {
-  return std::make_tuple(min_threads_, min_asynchronous_io_threads_);
+auto thread_pool::get_min_threads() noexcept -> std::tuple<xtd::usize, xtd::usize> {
+  return std::make_tuple(gate::get().user_works.minimum_size(), gate::get().async_works.minimum_size());
 }
 
-void thread_pool::get_min_threads(xtd::usize& worker_threads, xtd::usize& completion_port_threads) {
+auto thread_pool::get_min_threads(usize& worker_threads, usize& completion_port_threads) noexcept -> void {
   auto [w, c] = get_min_threads();
   worker_threads = w;
   completion_port_threads = c;
 }
 
-void thread_pool::join_all() {
+auto thread_pool::join_all() -> void {
   join_all(timeout::infinite);
 }
 
-bool thread_pool::join_all(int32 milliseconds_timeout) {
-  auto result = join_all_threads(milliseconds_timeout);
-  if (result) result = join_all_asynchronous_io_threads(milliseconds_timeout);
-  return result;
+auto thread_pool::join_all(int32 milliseconds_timeout) -> bool {
+  return gate::get().cancel(milliseconds_timeout);
 }
 
-bool thread_pool::join_all(const time_span& timeout) {
-  return join_all(as<int32>(timeout.total_milliseconds()));
+auto thread_pool::join_all(const time_span& timeout) -> bool {
+  return join_all(as<int32>(timeout.total_microseconds()));
 }
 
-void thread_pool::queue_user_work_item(const wait_callback& callback) {
+auto thread_pool::queue_user_work_item(const wait_callback& callback) -> void {
   queue_user_work_item(callback, any_object {});
 }
 
-void thread_pool::queue_user_work_item(const wait_callback& callback, const any_object& state) {
-  lock_(static_data_.thread_pool_items_sync_root) {
-    static_data_.thread_pool_items.insert(0, thread_pool_item {callback, state});
-    if (static_data_.threads.count() == 0) initialize_min_threads();
-    if (static_data_.thread_pool_items.count() + 1 > static_data_.threads.count() && static_data_.threads.count() < max_threads_) create_thread();
-  }
-  if (static_data_.thread_pool_items.count() <= max_threads_) static_data_.semaphore.release();
+auto thread_pool::queue_user_work_item(const wait_callback& callback, const any_object& state) -> void {
+  auto worker = new_ptr<user_worker_item>();
+  worker->callback = callback;
+  worker->state = state;
+  gate::get().user_worker_items.enqueue(worker);
+  gate::get().refresh();
 }
 
-registered_wait_handle thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, int32 milliseconds_timeout_interval, bool execute_only_once) {
+auto thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, int32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {
   auto result = registered_wait_handle {};
-  lock_(static_data_.thread_pool_asynchronous_io_items_sync_root) {
-    static_data_.thread_pool_asynchronous_io_items.insert(0, thread_pool_asynchronous_io_item {callback, state, wait_object, milliseconds_timeout_interval, execute_only_once});
-    result.item_ = reinterpret_cast<intptr>(&static_data_.thread_pool_asynchronous_io_items[~1_i]);
-    if (static_data_.asynchronous_io_threads.count() == 0) initialize_min_asynchronous_io_threads();
-    if (static_data_.thread_pool_asynchronous_io_items.count() + 1 > static_data_.asynchronous_io_threads.count() && static_data_.thread_pool_asynchronous_io_items.count() < max_asynchronous_io_threads_) create_asynchronous_io_thread();
-  }
-  if (static_data_.asynchronous_io_threads.count() <= max_asynchronous_io_threads_) static_data_.asynchronous_io_semaphore.release();
+  
+  auto worker = new_ptr<async_worker_item>();
+  worker->callback = callback;
+  worker->execute_only_once = execute_only_once;
+  worker->milliseconds_timeout_interval = milliseconds_timeout_interval;
+  worker->state = state;
+  worker->wait_object = &wait_object;
+  gate::get().async_worker_items.enqueue(worker);
+  result.item_ = reinterpret_cast<intptr>(worker.get());
+  gate::get().refresh();
+  
   return result;
 }
 
-registered_wait_handle thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, int64 milliseconds_timeout_interval, bool execute_only_once)  {
+auto thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, int64 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {
   return register_wait_for_single_object(wait_object, callback, state, as<int32>(milliseconds_timeout_interval), execute_only_once);
 }
 
-registered_wait_handle thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, const time_span& timeout, bool execute_only_once) {
-  return register_wait_for_single_object(wait_object, callback, state, as<int32>(timeout.total_milliseconds_duration().count()), execute_only_once);
+auto thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, const time_span& timeout, bool execute_only_once) -> registered_wait_handle {
+  return register_wait_for_single_object(wait_object, callback, state, as<int32>(timeout.total_milliseconds()), execute_only_once);
 }
 
-registered_wait_handle thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, uint32 milliseconds_timeout_interval, bool execute_only_once) {
+auto thread_pool::register_wait_for_single_object(wait_handle& wait_object, const wait_or_timer_callback& callback, const any_object& state, uint32 milliseconds_timeout_interval, bool execute_only_once) -> registered_wait_handle {
   return register_wait_for_single_object(wait_object, callback, state, as<int32>(milliseconds_timeout_interval), execute_only_once);
 }
 
-bool thread_pool::set_max_threads(xtd::usize worker_threads, xtd::usize completion_port_threads) {
-  if (worker_threads < environment::processor_count() || completion_port_threads < environment::processor_count())
-    return false;
-    
-  max_threads_ = worker_threads;
-  max_asynchronous_io_threads_ = completion_port_threads;
+auto thread_pool::set_max_threads(usize worker_threads, usize completion_port_threads) -> bool {
+  if (worker_threads < gate::get().user_works.minimum_size() || completion_port_threads < gate::get().async_works.minimum_size()) return false;
   
-  static_data_.semaphore = semaphore(as<int32>(static_data_.thread_pool_items.count()), as<int32>(max_threads_));
-  static_data_.asynchronous_io_semaphore = semaphore(as<int32>(static_data_.thread_pool_asynchronous_io_items.count()), as<int32>(max_asynchronous_io_threads_));
-  
+  gate::get().user_works.maximum_size(worker_threads == 0 ? 1 : worker_threads);
+  gate::get().async_works.maximum_size(completion_port_threads == 0 ? 1 : completion_port_threads);
   return true;
 }
 
-bool thread_pool::set_min_threads(xtd::usize worker_threads, xtd::usize completion_port_threads) {
-  if (worker_threads >= max_threads_ || completion_port_threads >= max_asynchronous_io_threads_)
-    return false;
-    
-  min_threads_ = worker_threads;
-  min_asynchronous_io_threads_ = completion_port_threads;
+auto thread_pool::set_min_threads(usize worker_threads, usize completion_port_threads) -> bool {
+  if (worker_threads > gate::get().user_works.maximum_size() || completion_port_threads > gate::get().async_works.maximum_size()) return false;
   
-  if (static_data_.threads.count() != 0) initialize_min_threads();
-  if (static_data_.asynchronous_io_threads.count() != 0) initialize_min_asynchronous_io_threads();
-  
+  gate::get().user_works.minimum_size(worker_threads == 0 ? 1 : worker_threads);
+  gate::get().async_works.minimum_size(completion_port_threads == 0 ? 1 : completion_port_threads);
   return true;
 }
 
-void thread_pool::asynchronous_io_run() {
-  while (true) {
-    if (wait_handle::wait_any(static_data_.close_asynchronous_io_threads_manual_reset_event, static_data_.asynchronous_io_semaphore) == 0) break;
-    thread_pool_asynchronous_io_item item;
-    lock_(static_data_.thread_pool_asynchronous_io_items_sync_root) {
-      item = static_data_.thread_pool_asynchronous_io_items[~1_i];
-      if (static_data_.thread_pool_asynchronous_io_items.count() > max_asynchronous_io_threads_) static_data_.asynchronous_io_semaphore.release();
-      static_data_.thread_pool_asynchronous_io_items.remove_at(static_data_.thread_pool_asynchronous_io_items.count() - 1);
-    }
-    
-    do {
-      auto wait_result = wait_handle::wait_any({&static_data_.close_asynchronous_io_threads_manual_reset_event, item.wait_object()}, item.milliseconds_timeout_interval());
-      if (wait_result == 0) break;
-      auto timeout = wait_result == wait_handle::wait_timeout;
-      if (!item.unregistered()) item.run(timeout);
-    } while (!item.execute_only_once() && !item.unregistered());
-  }
-}
+// The two following defnitions are moved from `registered_wait_handle.cpp`file :
 
-void thread_pool::create_thread() {
-  static_data_.threads.add(thread {&thread_pool::run});
-  static_data_.threads[~1_i].name("xtd TP Worker");
-  static_data_.threads[~1_i].is_background(true);
-  static_data_.threads[~1_i].is_thread_pool_thread(true);
-  static_data_.threads[~1_i].start();
-}
-
-void thread_pool::create_asynchronous_io_thread() {
-  static_data_.asynchronous_io_threads.add(thread {&thread_pool::asynchronous_io_run});
-  static_data_.asynchronous_io_threads[~1_i].name("xtd TP Worker");
-  static_data_.asynchronous_io_threads[~1_i].is_background(true);
-  static_data_.asynchronous_io_threads[~1_i].is_thread_pool_thread(true);
-  static_data_.asynchronous_io_threads[~1_i].start();
-}
-
-void thread_pool::initialize_min_threads() {
-  join_all_threads(timeout::infinite);
-  static_data_.threads.clear();
-  lock_(static_data_.thread_pool_items_sync_root) {
-    for (auto index = 0_z; index < min_threads_; ++index)
-      create_thread();
-  }
-}
-
-void thread_pool::initialize_min_asynchronous_io_threads() {
-  join_all_asynchronous_io_threads(timeout::infinite);
-  static_data_.asynchronous_io_threads.clear();
-  lock_(static_data_.thread_pool_asynchronous_io_items_sync_root) {
-    for (auto index = 0_z; index < min_asynchronous_io_threads_; ++index)
-      create_asynchronous_io_thread();
-  }
-}
-
-bool thread_pool::join_all_threads(int32 milliseconds_timeout) {
-  if (!static_data_.threads.count()) return true;
+auto registered_wait_handle::unregister() -> bool {
+  if (item_ == 0) return false;
   
-  for (auto& thread : static_data_.threads) {
-    thread.is_background(false);
-    thread.is_thread_pool_thread(false);
-  }
-  
-  static_data_.close_threads_manual_reset_event.set();
-  auto result = thread::join_all(static_data_.threads, milliseconds_timeout);
-  static_data_.threads.clear();
-  static_data_.close_threads_manual_reset_event.reset();
-  return result;
+  auto item = reinterpret_cast<thread_pool::async_worker_item*>(item_);
+  item->unregistered = true;
+  return item->wait_object->signal();
 }
 
-bool thread_pool::join_all_asynchronous_io_threads(int32 milliseconds_timeout) {
-  if (!static_data_.asynchronous_io_threads.count()) return true;
+auto registered_wait_handle::unregister(wait_handle& wait_object) -> bool {
+  if (item_ == 0) return false;
   
-  for (auto& thread : static_data_.asynchronous_io_threads) {
-    thread.is_background(false);
-    thread.is_thread_pool_thread(false);
-  }
-  
-  static_data_.close_asynchronous_io_threads_manual_reset_event.set();
-  auto result = thread::join_all(static_data_.asynchronous_io_threads, milliseconds_timeout);
-  static_data_.asynchronous_io_threads.clear();
-  static_data_.close_asynchronous_io_threads_manual_reset_event.reset();
-  return result;
-}
-
-void thread_pool::run() {
-  while (true) {
-    if (wait_handle::wait_any(static_data_.close_threads_manual_reset_event, static_data_.semaphore) == 0) break;
-    auto item = thread_pool_item {};
-    lock_(static_data_.thread_pool_items_sync_root) {
-      item = static_data_.thread_pool_items[~1_i];
-      if (static_data_.thread_pool_items.count() > max_threads_) static_data_.semaphore.release();
-      static_data_.thread_pool_items.remove_at(static_data_.thread_pool_items.count() - 1);
-    }
-
-    item.run();
-  }
+  auto item = reinterpret_cast<thread_pool::async_worker_item*>(item_);
+  item->unregistered = true;
+  return wait_object.signal();
 }
