@@ -164,7 +164,7 @@ namespace xtd {
           data_->status = xtd::threading::tasks::task_status::waiting_for_activation;
           data_->caller_thread = &xtd::threading::thread::current_thread();
           data_->caller_id = &current_id_;
-          thread_pool::register_wait_for_single_object(data_->start_event, data_->task_proc, *data_->state, xtd::threading::timeout::infinite, true);
+          thread_pool::queue_user_work_item(data_->task_proc, *data_->state);
           data_->status = xtd::threading::tasks::task_status::waiting_to_run;
           data_->start_event.set();
         }
@@ -477,7 +477,7 @@ namespace xtd {
 
           inline static xtd::collections::concurrent::concurrent_dictionary<xtd::usize, sptr<basic_task>> tasks;
 
-          xtd::threading::wait_or_timer_callback task_proc {delegate_(const xtd::any_object& state, bool timed_out) {
+          xtd::threading::wait_callback task_proc {delegate_(const xtd::any_object& state) {
             previous_current_id = current_id_;
             current_id_ = id;
             
