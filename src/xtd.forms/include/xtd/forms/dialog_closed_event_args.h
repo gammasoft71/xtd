@@ -24,7 +24,7 @@ namespace xtd {
       
       /// @brief Get the dialog_result contains the result when closing dialog.
       /// One of dialog_result enumerated values.
-      virtual forms::dialog_result dialog_result() const {return dialog_result_;}
+      forms::dialog_result dialog_result() const {return dialog_result_;}
       
     private:
       forms::dialog_result dialog_result_ = forms::dialog_result::none;

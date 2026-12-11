@@ -786,13 +786,8 @@ namespace xtd {
       /// @note The application that is processing the asynchronous output should call the WaitForExit method to ensure that the output buffer has been flushed.
       output_data_received_event output_data_received;
       
-    protected:
-      /// @brief Raises the xtd::diagnostics::process::exited event.
-      /// @remarks xtd::diagnostics::process::on_exited is the API method that raises the xtd::diagnostics::process::exited event. Calling xtd::diagnostics::process::on_exited causes the xtd::diagnostics::process::exited event to occur and is the only way to raise the event using the Process component. xtd::diagnostics::process::on_exited is primarily used when deriving classes from the component.
-      /// @remarks As an alternative to xtd::diagnostics::process::xtd::diagnostics::process::on_eExited, you can write your own event handler. You create your own event handler delegate and your own event-handling method.
-      virtual void on_exited();
-      
     private:
+      void on_exited();
       struct data {
         xtd::diagnostics::process_start_info start_info_;
         std::optional<intptr_t> handle_ = 0;
