@@ -86,13 +86,13 @@ main_form::main_form() {
   startup_open_recent_projects_list_box_.anchor(anchor_styles::top | anchor_styles::left | anchor_styles::bottom | anchor_styles::right);
   startup_open_recent_projects_list_box_.key_down += [&](object & sender, key_event_args & e) {
     if (e.key_code() == keys::del && startup_open_recent_projects_list_box_.selected_index() != startup_open_recent_projects_list_box_.npos)
-      delete_from_open_recent_projects(properties::settings::default_settings().open_recent_propjects().split(';')[startup_open_recent_projects_list_box_.selected_index()]);
+      delete_from_open_recent_projects(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()]);
   };
   
   startup_open_recent_projects_list_box_.double_click += [&] {
     if (startup_open_recent_projects_list_box_.selected_index() != startup_open_recent_projects_list_box_.npos) {
-      if (!directory::exists(properties::settings::default_settings().open_recent_propjects().split(';')[startup_open_recent_projects_list_box_.selected_index()].chars().c_str())) message_box::show(*this, string::format("Project \"{}\" does not exists!", properties::settings::default_settings().open_recent_propjects()[startup_open_recent_projects_list_box_.selected_index()]), "Open project", message_box_buttons::ok, message_box_icon::error);
-      else open_project(properties::settings::default_settings().open_recent_propjects().split(';')[startup_open_recent_projects_list_box_.selected_index()]);
+      if (!directory::exists(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()].chars().c_str())) message_box::show(*this, string::format("Project \"{}\" does not exists!", properties::settings::default_settings().open_recent_projects()[startup_open_recent_projects_list_box_.selected_index()]), "Open project", message_box_buttons::ok, message_box_icon::error);
+      else open_project(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()]);
     }
   };
   
@@ -423,7 +423,7 @@ main_form::main_form() {
       next_button_.enabled(false);
     else {
       create_project_type_items_control_.selected_index(create_project_type_items_control_.npos);
-      current_project_type_index_ = parse<xtd::usize>(properties::settings::default_settings().create_recent_propjects().split(';')[create_create_recent_projects_list_box_.selected_index()]);
+      current_project_type_index_ = parse<xtd::usize>(properties::settings::default_settings().create_recent_projects().split(';')[create_create_recent_projects_list_box_.selected_index()]);
       next_button_.enabled(true);
     }
   };
@@ -432,7 +432,7 @@ main_form::main_form() {
   };
   create_create_recent_projects_list_box_.key_down += [&](object & sender, key_event_args & e) {
     if (e.key_code() == keys::del && create_create_recent_projects_list_box_.selected_index() != create_create_recent_projects_list_box_.npos)
-      delete_from_create_recent_projects(parse<xtd::usize>(properties::settings::default_settings().create_recent_propjects().split(';')[create_create_recent_projects_list_box_.selected_index()]));
+      delete_from_create_recent_projects(parse<xtd::usize>(properties::settings::default_settings().create_recent_projects().split(';')[create_create_recent_projects_list_box_.selected_index()]));
   };
   
   create_language_choice_.parent(create_panel_);
@@ -526,7 +526,7 @@ main_form::main_form() {
   configure_project_location_text_box_.parent(configure_panel_);
   configure_project_location_text_box_.location({50, 300});
   configure_project_location_text_box_.width(550);
-  configure_project_location_text_box_.text(properties::settings::default_settings().create_propject_folder());
+  configure_project_location_text_box_.text(properties::settings::default_settings().create_project_folder());
   configure_project_location_text_box_.key_up += [&](object & sender, key_event_args & e) {
     next_button_.enabled(configure_project_name_text_box_.text().length() != 0 && configure_project_location_text_box_.text().length() != 0);
   };
@@ -537,10 +537,10 @@ main_form::main_form() {
   configure_project_location_button_.text("...");
   configure_project_location_button_.click += [&] {
     folder_browser_dialog dialog;
-    dialog.selected_path(properties::settings::default_settings().create_propject_folder());
+    dialog.selected_path(properties::settings::default_settings().create_project_folder());
     if (dialog.show_sheet_dialog(*this) == dialog_result::ok) {
-      properties::settings::default_settings().create_propject_folder(dialog.selected_path()).save();
-      configure_project_location_text_box_.text(properties::settings::default_settings().create_propject_folder());
+      properties::settings::default_settings().create_project_folder(dialog.selected_path()).save();
+      configure_project_location_text_box_.text(properties::settings::default_settings().create_project_folder());
       next_button_.enabled(configure_project_name_text_box_.text().length() != 0 && configure_project_location_text_box_.text().length() != 0);
     }
   };
@@ -665,16 +665,16 @@ main_form::main_form() {
 }
 
 void main_form::delete_from_create_recent_projects(xtd::usize create_project_items_index) {
-  auto create_recent_projects = list<string> {properties::settings::default_settings().create_recent_propjects().split(';')};
+  auto create_recent_projects = list<string> {properties::settings::default_settings().create_recent_projects().split(';')};
   create_recent_projects.remove(std::to_string(create_project_items_index));
-  properties::settings::default_settings().create_recent_propjects(string::join(";", create_recent_projects)).save();
+  properties::settings::default_settings().create_recent_projects(string::join(";", create_recent_projects)).save();
   init_create_create_recent_projects_list_box();
 }
 
 void main_form::delete_from_open_recent_projects(const string& project_path) {
-  auto open_recent_projects = list<string> {properties::settings::default_settings().open_recent_propjects().split(';')};
+  auto open_recent_projects = list<string> {properties::settings::default_settings().open_recent_projects().split(';')};
   open_recent_projects.remove(project_path);
-  properties::settings::default_settings().open_recent_propjects(string::join(";", open_recent_projects)).save();
+  properties::settings::default_settings().open_recent_projects(string::join(";", open_recent_projects)).save();
   init_startup_open_recent_projects_list_box();
 }
 
@@ -687,38 +687,38 @@ void main_form::init() {
 void main_form::init_create_create_recent_projects_list_box() {
   auto project_type_items = create_project_type_items_control_.project_type_items();
   create_create_recent_projects_list_box_.items().clear();
-  for (const auto& item : properties::settings::default_settings().create_recent_propjects().split(';'))
+  for (const auto& item : properties::settings::default_settings().create_recent_projects().split(';'))
     create_create_recent_projects_list_box_.items().add(project_type_items[parse<xtd::usize>(item)].name());
   create_create_recent_projects_list_box_.selected_index(create_create_recent_projects_list_box_.items().count() == 0 ? -1 : 0);
 }
 
 void main_form::init_startup_open_recent_projects_list_box() {
   startup_open_recent_projects_list_box_.items().clear();
-  for (const auto& item : properties::settings::default_settings().open_recent_propjects().split(';'))
+  for (const auto& item : properties::settings::default_settings().open_recent_projects().split(';'))
     startup_open_recent_projects_list_box_.items().add(string::format("{} ({})", path::get_file_name(item), item));
   startup_open_recent_projects_list_box_.selected_index(startup_open_recent_projects_list_box_.items().count() == 0 ? -1 : 0);
 }
 
 void main_form::add_to_create_recent_projects(xtd::usize create_project_items_index) {
-  auto create_recent_projects_from_settings = properties::settings::default_settings().create_recent_propjects().split(';');
+  auto create_recent_projects_from_settings = properties::settings::default_settings().create_recent_projects().split(';');
   std::list<string> create_recent_projects {create_recent_projects_from_settings.begin(), create_recent_projects_from_settings.end()};
   if (find(create_recent_projects.begin(), create_recent_projects.end(), std::to_string(create_project_items_index)) != create_recent_projects.end())
     create_recent_projects.erase(find(create_recent_projects.begin(), create_recent_projects.end(), std::to_string(create_project_items_index)));
     
   create_recent_projects.push_front(std::to_string(create_project_items_index));
-  properties::settings::default_settings().create_recent_propjects(string::join(";", array<string> {create_recent_projects.begin(), create_recent_projects.end()})).save();
+  properties::settings::default_settings().create_recent_projects(string::join(";", array<string> {create_recent_projects.begin(), create_recent_projects.end()})).save();
   
   init_create_create_recent_projects_list_box();
 }
 
 void main_form::add_to_open_recent_projects(const string& project_path) {
-  auto open_recent_projects_from_settings = properties::settings::default_settings().open_recent_propjects().split(';');
+  auto open_recent_projects_from_settings = properties::settings::default_settings().open_recent_projects().split(';');
   std::list<string> open_recent_projects {open_recent_projects_from_settings.begin(), open_recent_projects_from_settings.end()};
   if (find(open_recent_projects.begin(), open_recent_projects.end(), project_path) != open_recent_projects.end())
     open_recent_projects.erase(find(open_recent_projects.begin(), open_recent_projects.end(), project_path));
     
   open_recent_projects.push_front(project_path);
-  properties::settings::default_settings().open_recent_propjects(string::join(";", array<string> {open_recent_projects.begin(), open_recent_projects.end()})).open_propject_folder(project_path).save();
+  properties::settings::default_settings().open_recent_projects(string::join(";", array<string> {open_recent_projects.begin(), open_recent_projects.end()})).open_project_folder(project_path).save();
   
   init_startup_open_recent_projects_list_box();
 }
@@ -770,7 +770,7 @@ void main_form::new_project(const string& project_path, project_type type, proje
 
 void main_form::open_project() {
   folder_browser_dialog dialog;
-  dialog.selected_path(properties::settings::default_settings().open_propject_folder());
+  dialog.selected_path(properties::settings::default_settings().open_project_folder());
   if (dialog.show_sheet_dialog(*this) == dialog_result::ok) open_project(dialog.selected_path());
 }
 
@@ -814,7 +814,7 @@ void main_form::open_xtd_examples() {
 
 void main_form::run_project() {
   folder_browser_dialog dialog;
-  dialog.selected_path(properties::settings::default_settings().open_propject_folder());
+  dialog.selected_path(properties::settings::default_settings().open_project_folder());
   if (dialog.show_sheet_dialog(*this) == dialog_result::ok) run_project(dialog.selected_path());
 }
 
