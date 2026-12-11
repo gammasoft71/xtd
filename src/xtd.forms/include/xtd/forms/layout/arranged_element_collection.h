@@ -330,7 +330,7 @@ namespace xtd {
         /// @param first The first iterator range which the content will be erased.
         /// @param first The last iterator range which the content will be erased.
         iterator erase(const_iterator first, const_iterator last) {
-          iterator result = this->bend();
+          iterator result = end();
           for (const_iterator it = first; it <= last; it++)
             result = erase(it);
           return result;
