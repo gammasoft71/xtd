@@ -14,10 +14,11 @@ The release note of the latest development version is also available.
 
 ## Latest beta version
 
-* [![0.1.2](/pictures/releases/version_0_1_2.png) (beta) March 12, 2024](/docs/documentation/release_notes/v0.1.2_release_note)
+* [![0.1.3](/pictures/releases/version_0_1_3.png) (beta) December 12, 2026](/docs/documentation/release_notes/v0.1.3_release_note)
 
 ## Older versions
 
+* [![0.1.2](/pictures/releases/version_0_1_2.png) (beta) March 12, 2024](/docs/documentation/release_notes/v0.1.2_release_note)
 * [![0.1.1](/pictures/releases/version_0_1_1.png) (beta) Jully 17, 2023](/docs/documentation/release_notes/v0.1.1_release_note)
 * [![0.1.0](/pictures/releases/version_0_1_0.png) (beta) October 10, 2021](/docs/documentation/release_notes/v0.1.0_release_note)
 
