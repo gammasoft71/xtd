@@ -26,10 +26,10 @@
  
 # Latest news
 
+* [Release xtd 0.1.3 (beta)](https://gammasoft71.github.io/xtd/docs/news/20261212) - Posted on December 12, 2026
 * [xtd 1.0.0 will require C++20 as the minimum standard](https://gammasoft71.github.io/xtd/docs/news/20250615) - Posted on June 15, 2025
 * [Release xtd 0.1.2 (beta)](https://gammasoft71.github.io/xtd/docs/news/20240312) - Posted on March 12, 2024
 * [The xtd 1.0.0 is growing](https://gammasoft71.github.io/xtd/docs/news/20231112) - Posted on November 12, 2023
-* [Release xtd 0.1.1 (beta)](https://gammasoft71.github.io/xtd/docs/news/20230717) - Posted on July 17, 2023
 * [All news](https://gammasoft71.github.io/xtd/docs/news)
 
 ## Features
