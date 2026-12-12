@@ -1,0 +1,25 @@
+var searchData=
+[
+  ['xtd_0',['xtd',['../namespacextd.html',1,'']]],
+  ['xtd_3a_3acollections_1',['collections',['../namespacextd_1_1collections.html',1,'xtd']]],
+  ['xtd_3a_3acollections_3a_3aspecialized_2',['specialized',['../namespacextd_1_1collections_1_1specialized.html',1,'xtd::collections']]],
+  ['xtd_3a_3adiagnostics_3',['diagnostics',['../namespacextd_1_1diagnostics.html',1,'xtd']]],
+  ['xtd_3a_3adrawing_4',['drawing',['../namespacextd_1_1drawing.html',1,'xtd']]],
+  ['xtd_3a_3adrawing_3a_3adrawing2d_5',['drawing2d',['../namespacextd_1_1drawing_1_1drawing2d.html',1,'xtd::drawing']]],
+  ['xtd_3a_3adrawing_3a_3aimaging_6',['imaging',['../namespacextd_1_1drawing_1_1imaging.html',1,'xtd::drawing']]],
+  ['xtd_3a_3adrawing_3a_3atext_7',['text',['../namespacextd_1_1drawing_1_1text.html',1,'xtd::drawing']]],
+  ['xtd_3a_3aforms_8',['forms',['../namespacextd_1_1forms.html',1,'xtd']]],
+  ['xtd_3a_3aforms_3a_3alayout_9',['layout',['../namespacextd_1_1forms_1_1layout.html',1,'xtd::forms']]],
+  ['xtd_3a_3aforms_3a_3aproperties_10',['properties',['../namespacextd_1_1forms_1_1properties.html',1,'xtd::forms']]],
+  ['xtd_3a_3aforms_3a_3avisual_5fstyles_11',['visual_styles',['../namespacextd_1_1forms_1_1visual__styles.html',1,'xtd::forms']]],
+  ['xtd_3a_3aio_12',['io',['../namespacextd_1_1io.html',1,'xtd']]],
+  ['xtd_3a_3alinux_13',['linux',['../namespacextd_1_1linux.html',1,'xtd']]],
+  ['xtd_3a_3amacos_14',['macos',['../namespacextd_1_1macos.html',1,'xtd']]],
+  ['xtd_3a_3amedia_15',['media',['../namespacextd_1_1media.html',1,'xtd']]],
+  ['xtd_3a_3anet_16',['net',['../namespacextd_1_1net.html',1,'xtd']]],
+  ['xtd_3a_3anet_3a_3asockets_17',['sockets',['../namespacextd_1_1net_1_1sockets.html',1,'xtd::net']]],
+  ['xtd_3a_3asecurity_18',['security',['../namespacextd_1_1security.html',1,'xtd']]],
+  ['xtd_3a_3atunit_19',['tunit',['../namespacextd_1_1tunit.html',1,'xtd']]],
+  ['xtd_3a_3aweb_20',['web',['../namespacextd_1_1web.html',1,'xtd']]],
+  ['xtd_3a_3awindows_21',['windows',['../namespacextd_1_1windows.html',1,'xtd']]]
+];
