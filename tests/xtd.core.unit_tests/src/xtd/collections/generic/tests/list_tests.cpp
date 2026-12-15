@@ -89,7 +89,7 @@ namespace xtd::collections::generic::tests {
     
     auto test_method_(constructor_with_list) {
       auto l = list {84, 42, 21};
-      auto items = list(l);
+      auto items = list<int>(l);
       l.add(10);
       assert::are_equal(3_z, items.count());
       collection_assert::are_equal({84, 42, 21}, items);
