@@ -102,6 +102,8 @@ public:
     
     for (auto worker_thread : worker_threads_) {
       if (!worker_thread->thread) continue;
+      if (*worker_thread->thread == thread::current_thread()) continue;
+      if (*worker_thread->thread == thread::main_thread()) continue;
       worker_thread->thread->is_background(false);
       worker_thread->thread->is_thread_pool_thread(false);
       if (!worker_thread->thread->join(timeout)) {
