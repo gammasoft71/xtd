@@ -7,6 +7,7 @@
 #include "../collections/generic/enumerable_generator.hpp"
 #include "../nullopt.hpp"
 #include "from.hpp"
+#include <coroutine>
 
 /// @cond
 template<typename type_t>
