@@ -1,6 +1,6 @@
 #include <xtd/box_integer>
 #include <xtd/format_exception>
-#include <strstream>
+#include <sstream>
 #include <xtd/tunit/assert>
 #include <xtd/tunit/generic_test_class>
 #include <xtd/tunit/test_method_attribute>
