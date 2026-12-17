@@ -11,7 +11,6 @@
 #include "../../../include/xtd/argument_out_of_range_exception.hpp"
 #include "../../../include/xtd/environment.hpp"
 #include "../../../include/xtd/optional.hpp"
-#include "../../../include/xtd/scope_exit.hpp"
 
 using namespace xtd;
 using namespace xtd::collections::concurrent;
@@ -146,22 +145,31 @@ public:
   }
   
   auto cancel(int32 timeout) -> bool {
-    if (!thread_) return true;
-    
-    scope_exit_ {gate::get().cancel_event.reset();};
-    gate::get().cancel_event.set();
-    
+    lock_guard cancel_lock {cancel_sync_root};
+
+    lock_guard_(sync_root) {
+      cancelling_ = true;
+      cancel_event.set();
+
+      if (thread_) {
+        thread_->is_background(false);
+        thread_->is_thread_pool_thread(false);
+        if (!thread_->join(timeout)) {
+          thread_->is_background(true);
+          thread_->is_thread_pool_thread(true);
+          return false;
+        }
+        thread_.reset();
+      }
+    }
+
     if (!user_works.cancel(timeout)) return false;
     if (!async_works.cancel(timeout)) return false;
-    
-    thread_->is_background(false);
-    thread_->is_thread_pool_thread(false);
-    if (!thread_->join(timeout)) {
-      thread_->is_background(true);
-      thread_->is_thread_pool_thread(true);
-      return false;
+
+    lock_guard_(sync_root) {
+      cancel_event.reset();
+      cancelling_ = false;
     }
-    thread_.reset();
     return true;
   }
   
@@ -214,7 +222,7 @@ private:
   
   auto create_thread() -> void {
     lock_guard_(sync_root) {
-      if (thread_) break;
+      if (cancelling_ || thread_) break;
       thread_ = thread {thread_start {*this, &thread_pool::gate::thread_proc}};
       thread_->name("xtd TP gate");
       thread_->is_background(true);
@@ -227,7 +235,9 @@ private:
   
   concurrent_dictionary<intptr, ptr<async_worker_item>> registered_items;
   auto_reset_event run_event;
+  object cancel_sync_root;
   object sync_root;
+  bool cancelling_ = false;
   xtd::optional<thread> thread_;
 };
 
