@@ -97,7 +97,7 @@ thread::~thread() {
 }
 
 bool thread::auto_join() const noexcept {
-  return  data_->auto_join;
+  return data_->auto_join;
 }
 
 thread& thread::auto_join(bool value) {
