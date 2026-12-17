@@ -53,10 +53,10 @@ private:
 
 struct thread_pool::user_worker_thread {
   ptr<user_worker_thread> self;
-  xtd::optional<threading::thread> thread;
+  xtd::ptr<threading::thread> thread;
   
   user_worker_thread() {
-    thread = threading::thread {thread_start {*this, &user_worker_thread::thread_proc}};
+    thread = new_ptr<threading::thread>(thread_start {*this, &user_worker_thread::thread_proc});
     thread->name("xtd TP worker");
     thread->is_background(true);
     thread->is_thread_pool_thread(true);
@@ -278,12 +278,10 @@ auto thread_pool::user_worker_thread::thread_proc() -> void {
 
 template<typename worker_thread_t>
 auto thread_pool::workers<worker_thread_t>::cancel(int32 timeout) -> bool {
-  auto workers = std::vector<worker_thread_t> {};
-  {
-    lock_guard_(sync_root_) {
-      workers = worker_threads_;
-    }
-  }
+  auto workers = list<worker_thread_t> {};
+
+  lock_guard_(sync_root_)
+    workers = worker_threads_;
   
   for (auto& worker_thread : workers) {
     if (!worker_thread->thread) continue;
