@@ -203,7 +203,7 @@ Inheritance diagram for xtd::threading::thread:</div>
 <div class="ttc" id="agroup__xtd__core_html_ggad94b2f43c7550180321e0ac4b02a4ff2a865c0c0b4ab0e063e5caa3387c1a8741"><div class="ttname"><a href="group__xtd__core.html#ggad94b2f43c7550180321e0ac4b02a4ff2a865c0c0b4ab0e063e5caa3387c1a8741">xtd::console_key::i</a></div><div class="ttdeci">@ i</div><div class="ttdoc">The I key.</div><div class="ttdef"><b>Definition</b> console_key.hpp:104</div></div>
 <div class="ttc" id="agroup__xtd__core_html_ggad94b2f43c7550180321e0ac4b02a4ff2ae358efa489f58062f10dd7316b65649e"><div class="ttname"><a href="group__xtd__core.html#ggad94b2f43c7550180321e0ac4b02a4ff2ae358efa489f58062f10dd7316b65649e">xtd::console_key::t</a></div><div class="ttdeci">@ t</div><div class="ttdoc">The T key.</div><div class="ttdef"><b>Definition</b> console_key.hpp:126</div></div>
 </div><!-- fragment --> </dd></dl>
-<dl class="section remark"><dt>Remarks</dt><dd>When a process starts, the system automatically creates a single foreground thread to execute application code. Along with this main foreground thread, a process can create one or more threads to execute a portion of the program code associated with the process. These threads can execute either in the foreground or in the background. In addition, you can use the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that can be used to execute tasks, post work items, process asynchronous I...">xtd::threading::thread_pool</a> class to execute code on worker threads that are managed by the framework xrd. </dd></dl>
+<dl class="section remark"><dt>Remarks</dt><dd>When a process starts, the system automatically creates a single foreground thread to execute application code. Along with this main foreground thread, a process can create one or more threads to execute a portion of the program code associated with the process. These threads can execute either in the foreground or in the background. In addition, you can use the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that execute work items, handle registered wait operations,...">xtd::threading::thread_pool</a> class to execute code on worker threads that are managed by the framework xrd. </dd></dl>
 </div><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-member-group" class="groupheader"><a id="member-group" name="member-group"></a>
 Public Fields</h2></td></tr>
@@ -652,7 +652,7 @@ By default, the following threads execute in the foreground (that is, their <a c
 </dd>
 <dd>
 By default, the following threads execute in the background (that is, their <a class="el" href="#a1805e192ef580170f9dba30162639b5f" title="Gets a value indicating whether or not a thread is a background thread.">xtd::threading::thread::is_background</a> property returns <span class="tt">true</span>):<ul>
-<li>Thread pool threads, which are a pool of worker threads maintained by the runtime. You can configure the thread pool and schedule work on thread pool threads by using the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that can be used to execute tasks, post work items, process asynchronous I...">xtd::threading::thread_pool</a> class.</li>
+<li>Thread pool threads, which are a pool of worker threads maintained by the runtime. You can configure the thread pool and schedule work on thread pool threads by using the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that execute work items, handle registered wait operations,...">xtd::threading::thread_pool</a> class.</li>
 <li>All threads create without <a class="el" href="classxtd_1_1threading_1_1thread.html" title="Creates and controls a thread, sets its priority, and gets its status.">xtd::threading::thread</a> class (std::thread or threads create by oparating system API). </li>
 </ul>
 </dd></dl>
@@ -697,7 +697,7 @@ By default, the following threads execute in the foreground (that is, their <a c
 </dd>
 <dd>
 By default, the following threads execute in the background (that is, their <a class="el" href="#a1805e192ef580170f9dba30162639b5f" title="Gets a value indicating whether or not a thread is a background thread.">xtd::threading::thread::is_background</a> property returns <span class="tt">true</span>):<ul>
-<li>Thread pool threads, which are a pool of worker threads maintained by the runtime. You can configure the thread pool and schedule work on thread pool threads by using the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that can be used to execute tasks, post work items, process asynchronous I...">xtd::threading::thread_pool</a> class.</li>
+<li>Thread pool threads, which are a pool of worker threads maintained by the runtime. You can configure the thread pool and schedule work on thread pool threads by using the <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that execute work items, handle registered wait operations,...">xtd::threading::thread_pool</a> class.</li>
 <li>All threads create without <a class="el" href="classxtd_1_1threading_1_1thread.html" title="Creates and controls a thread, sets its priority, and gets its status.">xtd::threading::thread</a> class (std::thread or threads create by oparating system API). </li>
 </ul>
 </dd></dl>
@@ -757,7 +757,7 @@ By default, the following threads execute in the background (that is, their <a c
 
 <p>Gets a value indicating whether or not a thread belongs to the managed thread pool. </p>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if this thread belongs to the managed thread pool; otherwise, <span class="tt">false</span>. </dd></dl>
-<dl class="section remark"><dt>Remarks</dt><dd>For more information see <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that can be used to execute tasks, post work items, process asynchronous I...">xtd::threading::thread_pool</a>. </dd></dl>
+<dl class="section remark"><dt>Remarks</dt><dd>For more information see <a class="el" href="classxtd_1_1threading_1_1thread__pool.html" title="Provides a pool of threads that execute work items, handle registered wait operations,...">xtd::threading::thread_pool</a>. </dd></dl>
 
 </div>
 </div>
@@ -1535,7 +1535,7 @@ Works only on Windows and Linux operating syetms, no effect on others. </dd></dl
 <dd>
 The <a class="el" href="classxtd_1_1startup.html#ad75340df6f8cae98270d1c912f484ff9" title="Safely call the specified application&#39;s main entry point.">xtd::startup::run</a> method and <a class="el" href="group__keywords.html#gaeb9462ec721c9718cf689e93bf11bf56" title="Defines the entry point to be called when the application loads. Generally this is set either to the ...">startup_</a> keyword call the <a class="el" href="#aa03ec5ab6d35f7445f3e590fd1c20468" title="Blocks the calling thread until all joinable threads terminate.">xtd::threading::thread::join_all</a> method. </dd>
 <dd>
-Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Close all resources and worker threads.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
+Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Stops the thread pool and releases its resources.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
 
 </div>
 </div>
@@ -1578,7 +1578,7 @@ Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c49
 </dl>
 <dl class="section remark"><dt>Remarks</dt><dd>If one or more threads are not joinable, they will be skipped. </dd>
 <dd>
-Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Close all resources and worker threads.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
+Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Stops the thread pool and releases its resources.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
 
 </div>
 </div>
@@ -1621,7 +1621,7 @@ Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c49
 </dl>
 <dl class="section remark"><dt>Remarks</dt><dd>If one or more threads are not joinable, they will be skipped. </dd>
 <dd>
-Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Close all resources and worker threads.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
+Call <a class="el" href="classxtd_1_1threading_1_1thread__pool.html#a000e9c80c4951d9d7bba587a0c35558f" title="Stops the thread pool and releases its resources.">xtd::threading::thread_pool::close</a> method to join the end of running worker threads too. </dd></dl>
 
 </div>
 </div>
