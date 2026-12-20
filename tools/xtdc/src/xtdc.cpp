@@ -379,7 +379,10 @@ namespace xtdc_command {
     static list<string> get_run_help() noexcept {
       return {
         "Compiles and immediately executes a project.",
-        "Usage: run [path] [<options>]",
+        "Usage: run [path] [<application_arguments>...] [<options>]",
+        "",
+        "arguments:",
+        "  <application_arguments>  Arguments passed to the application that is being run. []",
         "",
         "options:",
         "  -h, --help          Displays help for this command.",
@@ -737,23 +740,20 @@ namespace xtdc_command {
     
     static int run(const list<string>& args) {
       auto show_help = false;
-      auto invalid_option = string::empty_string;
       auto release = false;
       auto no_wait = false;
       auto target = string::empty_string;
       auto path = string::empty_string;
-      if (!process_run_arguments(args, show_help, release, no_wait, target, path, invalid_option)) {
-        if (!xtd::string::is_empty(invalid_option))
-          console::write_line("Unknown option: {0}", invalid_option);
-        else
-          write_line_error("Invalid parameters");
+      auto application_args = list<string> {};
+      if (!process_run_arguments(args, show_help, release, no_wait, target, path, application_args)) {
+        write_line_error("Invalid parameters");
         console::write_line(string::join("\n", get_run_help()));
         return EXIT_FAILURE;
       }
       if (show_help)
         console::write_line(string::join("\n", get_run_help()));
       else {
-        auto result = project_management(get_project_full_path_from_path(path)).run(target, release, no_wait);
+        auto result = project_management(get_project_full_path_from_path(path)).run(target, release, no_wait, application_args);
         if (!xtd::string::is_empty(result)) console::write_line(result);
       }
       return EXIT_SUCCESS;
@@ -1005,7 +1005,7 @@ namespace xtdc_command {
       return true;
     }
     
-    static bool process_run_arguments(const list<string>& args, bool& show_help, bool& release, bool& no_wait, string& target, string& path, string& invalid_option) {
+    static bool process_run_arguments(const list<string>& args, bool& show_help, bool& release, bool& no_wait, string& target, string& path, list<string>& application_args) {
       for (auto i = 1_z; i < args.count(); i += 1) {
         if (args[i] == "-h" || args[i] == "--help")
           show_help = true;
@@ -1019,10 +1019,8 @@ namespace xtdc_command {
           no_wait = true;
         else if (xtd::string::is_empty(path))
           path = args[i];
-        else if (args[i].starts_with('-')) {
-          invalid_option = args[i];
-          return false;
-        }
+        else
+          application_args.add(args[i]);
       }
       return true;
     }
