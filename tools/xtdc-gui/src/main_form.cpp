@@ -829,7 +829,7 @@ void main_form::run_project(const string& project_path) {
       progress_dialog_->marquee(true);
       progress_dialog_->show_sheet_dialog(*this);
     });
-    process::start(process_start_info().file_name("xtdc").arguments(string::format("run {}", as<string>(e.argument()))).create_no_window(true)).wait_for_exit();
+    process::start(process_start_info().file_name("xtdc").arguments(string::format("run --no_wait {}", as<string>(e.argument()))).create_no_window(true)).wait_for_exit();
   };
   background_worker_->run_worker_completed += [&] {
     begin_invoke([&] {
