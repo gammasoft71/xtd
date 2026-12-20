@@ -265,7 +265,7 @@ namespace xtdc_command {
       //xtd::console::write_line("execute : \"{}\" with arguments \"{}\"", process.start_info().file_name(), process.start_info().arguments());
       process.start();
       if (!no_wait) process.wait_for_exit();
-      xtd::threading::thread::sleep(250); // workaround : sometimes the terminal prompt is displayed before the end of the process.
+      else xtd::threading::thread::sleep(250); // workaround : sometimes the terminal prompt is displayed before the end of the process.
       return "";
     }
     
@@ -284,8 +284,7 @@ namespace xtdc_command {
       build("", false, release);
       if (last_exit_code() != EXIT_SUCCESS) return "Build error! Test project aborted.";
       launch_and_wait_process("ctest", xtd::string::format("--output-on-failure --build-config {}", release ? "release" : "debug"), false, true);
-      if (last_exit_code() != EXIT_SUCCESS) return "";
-      return xtd::string::format("{0}The project {1} was tested successfully.{0}", xtd::environment::new_line(), path_);
+      return "";
     }
     
     xtd::string uninstall(bool release) const {
