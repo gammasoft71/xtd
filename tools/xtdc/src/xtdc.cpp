@@ -386,7 +386,7 @@ namespace xtdc_command {
         "  -d, --debug         run debug config.",
         "  -r, --release       run release config.",
         "  -t, --target        run a specified target project.",
-        "  -w, --wait          wait until the execution is finished.",
+        "  -nw, --no_wait      No wait until the execution is finished.",
         "",
         "path:",
         "  Project path location. If no path is specified, the current path is used.",
@@ -753,7 +753,7 @@ namespace xtdc_command {
       if (show_help)
         console::write_line(string::join("\n", get_run_help()));
       else {
-        auto result = project_management(get_project_full_path_from_path(path)).run(target, release, !no_wait);
+        auto result = project_management(get_project_full_path_from_path(path)).run(target, release, no_wait);
         if (!xtd::string::is_empty(result)) console::write_line(result);
       }
       return EXIT_SUCCESS;
