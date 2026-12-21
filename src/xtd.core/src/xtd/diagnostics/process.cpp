@@ -148,7 +148,7 @@ auto process::operator =(const process& value) -> process& {
 }
 
 process::~process() {
-  if (data_.use_count() == 1 && data_->thread.joinable()) data_->thread.detach();
+  if (data_->thread.joinable()) data_->thread.detach();
 }
 
 auto process::base_priority() const -> int32 {
@@ -254,7 +254,7 @@ auto process::start_time() const -> date_time {
 
 auto process::close() -> void {
   if (!data_->handle.has_value()) throw_helper::throws(exception_case::invalid_operation);
-  if (data_.use_count() == 1 && data_->thread.joinable()) {
+  if (data_->thread.joinable()) {
     data_->thread.detach();
     data_->handle.reset();
   }
