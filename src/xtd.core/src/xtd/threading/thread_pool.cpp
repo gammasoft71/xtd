@@ -1,7 +1,7 @@
 #include "../../../include/xtd/threading/thread_pool.hpp"
+#include "../../../include/xtd/collections/concurrent/concurrent_bag.hpp"
 #include "../../../include/xtd/collections/concurrent/concurrent_dictionary.hpp"
 #include "../../../include/xtd/collections/concurrent/concurrent_queue.hpp"
-#include "../../../include/xtd/collections/generic/list.hpp"
 #include "../../../include/xtd/threading/auto_reset_event.hpp"
 #include "../../../include/xtd/threading/lock_guard.hpp"
 #include "../../../include/xtd/threading/manual_reset_event.hpp"
@@ -11,11 +11,11 @@
 #include "../../../include/xtd/argument_out_of_range_exception.hpp"
 #include "../../../include/xtd/environment.hpp"
 #include "../../../include/xtd/optional.hpp"
+#include "../../../include/xtd/scope_exit.hpp"
 
 using namespace xtd;
-using namespace xtd::collections::concurrent;
-using namespace xtd::collections::generic;
 using namespace xtd::threading;
+using namespace xtd::collections::concurrent;
 
 struct thread_pool::async_worker_item {
   wait_or_timer_callback callback;
@@ -34,12 +34,12 @@ struct thread_pool::user_worker_item {
 struct thread_pool::async_worker_thread {
   auto_reset_event run_event;
   ptr<async_worker_thread> self;
-  xtd::optional<threading::thread> thread;
+  xtd::ptr<threading::thread> thread;
   ptr<async_worker_item> worker;
   
   async_worker_thread() = delete;
   async_worker_thread(const ptr<async_worker_item>& worker) : worker {worker} {
-    thread = threading::thread {thread_start {*this, &async_worker_thread::thread_proc}};
+    thread = new_ptr<threading::thread>(thread_start {*this, &async_worker_thread::thread_proc});
     thread->name("xtd TP async worker");
     thread->is_background(true);
     thread->is_thread_pool_thread(true);
@@ -52,16 +52,13 @@ private:
 
 struct thread_pool::user_worker_thread {
   ptr<user_worker_thread> self;
-  xtd::ptr<threading::thread> thread;
+  xtd::optional<threading::thread> thread;
   
   user_worker_thread() {
-    thread = new_ptr<threading::thread>(thread_start {*this, &user_worker_thread::thread_proc});
+    thread = threading::thread {thread_start {*this, &user_worker_thread::thread_proc}};
     thread->name("xtd TP worker");
     thread->is_background(true);
     thread->is_thread_pool_thread(true);
-  }
-  
-  auto start() -> void {
     thread->start();
   }
   
@@ -72,57 +69,24 @@ private:
 template<typename worker_thread_t>
 class thread_pool::workers {
 public:
-  [[nodiscard]] auto count() const noexcept -> usize {
-    lock_guard lock {sync_root_};
-    return worker_threads_.size();
-  }
+  [[nodiscard]] auto count() const noexcept -> usize {return worker_threads_.count();}
   
-  [[nodiscard]] auto maximum_size() const noexcept -> usize {
-    lock_guard lock {sync_root_};
-    return maximum_size_;
-  }
-  
-  [[nodiscard]] auto minimum_size() const noexcept -> usize {
-    lock_guard lock {sync_root_};
-    return minimum_size_;
-  }
-  
+  [[nodiscard]] auto maximum_size() const noexcept -> usize {return maximum_size_;}
+  [[nodiscard]] auto minimum_size() const noexcept -> usize {return minimum_size_;}
   auto maximum_size(usize value) noexcept -> workers& {
-    lock_guard_(sync_root_) {
-      maximum_size_ = value;
-      if (minimum_size_ > value) minimum_size_ = value;
-    }
+    maximum_size_ = value;
+    if (minimum_size_ > value) minimum_size(value);
     return *this;
   }
   
   auto minimum_size(usize value) noexcept -> workers& {
-    lock_guard_(sync_root_) {
-      minimum_size_ = value;
-      if (maximum_size_ < value) maximum_size_ = value;
-    }
+    minimum_size_ = value;
+    if (maximum_size_ < value) maximum_size(value);
     return *this;
   }
   
-  auto add(const worker_thread_t& worker) -> void {
-    lock_guard_(sync_root_) {
-      worker_threads_.add(worker);
-    }
-  }
-  
-  auto remove(const worker_thread_t& worker) -> void {
-    lock_guard_(sync_root_) {
-      auto index = worker_threads_.index_of(worker);
-      if (index != npos) worker_threads_.remove_at(index);
-    }
-  }
-  
-  auto try_remove_if_above_minimum(const worker_thread_t& worker) -> bool {
-    lock_guard lock {sync_root_};
-    if (worker_threads_.size() <= minimum_size_) return false;
-    auto index = worker_threads_.index_of(worker);
-    if (index == npos) return false;
-    worker_threads_.remove_at(index);
-    return true;
+  auto add(const worker_thread_t& worker) {
+    worker_threads_.add(worker);
   }
   
   auto cancel() -> void {
@@ -131,11 +95,14 @@ public:
   
   auto cancel(int32 timeout) -> bool;
   
+  auto remove(worker_thread_t& worker) {
+    worker_threads_.try_take(worker);
+  }
+  
 private:
   usize maximum_size_ = 1;
   usize minimum_size_ = 1;
-  mutable object sync_root_;
-  list<worker_thread_t> worker_threads_;
+  concurrent_bag<worker_thread_t> worker_threads_;
 };
 
 struct thread_pool::gate {
@@ -145,31 +112,22 @@ public:
   }
   
   auto cancel(int32 timeout) -> bool {
-    lock_guard cancel_lock {cancel_sync_root};
-
-    lock_guard_(sync_root) {
-      cancelling_ = true;
-      cancel_event.set();
-
-      if (thread_) {
-        thread_->is_background(false);
-        thread_->is_thread_pool_thread(false);
-        if (!thread_->join(timeout)) {
-          thread_->is_background(true);
-          thread_->is_thread_pool_thread(true);
-          return false;
-        }
-        thread_.reset();
-      }
-    }
-
+    if (!thread_) return true;
+    
+    scope_exit_ {gate::get().cancel_event.reset();};
+    gate::get().cancel_event.set();
+    
     if (!user_works.cancel(timeout)) return false;
     if (!async_works.cancel(timeout)) return false;
-
-    lock_guard_(sync_root) {
-      cancel_event.reset();
-      cancelling_ = false;
+    
+    thread_->is_background(false);
+    thread_->is_thread_pool_thread(false);
+    if (!thread_->join(timeout)) {
+      thread_->is_background(true);
+      thread_->is_thread_pool_thread(true);
+      return false;
     }
+    thread_.reset();
     return true;
   }
   
@@ -222,7 +180,7 @@ private:
   
   auto create_thread() -> void {
     lock_guard_(sync_root) {
-      if (cancelling_ || thread_) break;
+      if (thread_) break;
       thread_ = thread {thread_start {*this, &thread_pool::gate::thread_proc}};
       thread_->name("xtd TP gate");
       thread_->is_background(true);
@@ -235,9 +193,7 @@ private:
   
   concurrent_dictionary<intptr, ptr<async_worker_item>> registered_items;
   auto_reset_event run_event;
-  object cancel_sync_root;
   object sync_root;
-  bool cancelling_ = false;
   xtd::optional<thread> thread_;
 };
 
@@ -264,14 +220,11 @@ auto thread_pool::async_worker_thread::thread_proc() -> void {
 
 auto thread_pool::user_worker_thread::thread_proc() -> void {
   while (true) {
-    auto wait_result = wait_handle::wait_any({&gate::get().cancel_event, &gate::get().user_worker_items_semaphore}, 1000);
+    auto idle_timeout = gate::get().user_works.count() > gate::get().user_works.minimum_size() ? 1000 : timeout::infinite;
+    auto wait_result = wait_handle::wait_any({&gate::get().cancel_event, &gate::get().user_worker_items_semaphore}, idle_timeout);
     if (wait_result == 0) break;
-    
     if (wait_result == wait_handle::wait_timeout) {
-      if (self && gate::get().user_works.try_remove_if_above_minimum(self)) {
-        self.reset();
-        return;
-      }
+      if (gate::get().user_works.count() > gate::get().user_works.minimum_size()) break;
       continue;
     }
     
@@ -288,12 +241,9 @@ auto thread_pool::user_worker_thread::thread_proc() -> void {
 
 template<typename worker_thread_t>
 auto thread_pool::workers<worker_thread_t>::cancel(int32 timeout) -> bool {
-  auto workers = list<worker_thread_t> {};
-
-  lock_guard_(sync_root_)
-    workers = worker_threads_;
+  if (!worker_threads_.count()) return true;
   
-  for (auto& worker_thread : workers) {
+  for (auto worker_thread : worker_threads_) {
     if (!worker_thread->thread) continue;
     if (*worker_thread->thread == thread::current_thread()) continue;
     if (*worker_thread->thread == thread::main_thread()) continue;
@@ -307,8 +257,9 @@ auto thread_pool::workers<worker_thread_t>::cancel(int32 timeout) -> bool {
     worker_thread->thread.reset();
   }
   
-  lock_guard_(sync_root_) {
-    worker_threads_.clear();
+  while (worker_threads_.count()) {
+    auto item = worker_thread_t {};
+    if (!worker_threads_.try_take(item)) break;
   }
   return true;
 }
@@ -318,12 +269,11 @@ auto thread_pool::gate::thread_proc() -> void {
     auto wait_result = wait_handle::wait_any({&gate::get().cancel_event, &run_event});
     if (wait_result == 0) return;
     
-    while (user_works.count() < user_works.maximum_size()) {
+    while (user_worker_items.count() > 0 && user_works.count() < user_works.maximum_size()) {
       if (user_works.count() >= user_worker_items.count() && user_works.count() >= user_works.minimum_size()) break;
       auto worker_thread = new_ptr<user_worker_thread>();
       worker_thread->self = worker_thread;
       user_works.add(worker_thread);
-      worker_thread->start();
     }
     
     while (async_worker_items.count() > 0 && async_works.count() < async_works.maximum_size()) {
@@ -331,12 +281,13 @@ auto thread_pool::gate::thread_proc() -> void {
       if (sem_result == 0) return;
       if (sem_result == wait_handle::wait_timeout) break;
       
+      if (async_worker_items.count() >= async_worker_items.count() && async_works.count() >= async_works.minimum_size()) break;
       auto worker_item = ptr<async_worker_item> {};
       if (!async_worker_items.try_dequeue(worker_item)) break;
       auto worker_thread = new_ptr<async_worker_thread>(worker_item);
       worker_thread->self = worker_thread;
-      async_works.add(worker_thread);
       worker_thread->run_event.set();
+      async_works.add(worker_thread);
     }
   }
 }
@@ -433,7 +384,6 @@ auto thread_pool::set_max_threads(usize worker_threads, usize completion_port_th
   if (worker_threads < gate::get().user_works.minimum_size() || completion_port_threads < gate::get().async_works.minimum_size()) return false;
   gate::get().user_works.maximum_size(worker_threads == 0 ? 1 : worker_threads);
   gate::get().async_works.maximum_size(completion_port_threads == 0 ? 1 : completion_port_threads);
-  gate::get().refresh();
   return true;
 }
 
@@ -441,7 +391,6 @@ auto thread_pool::set_min_threads(usize worker_threads, usize completion_port_th
   if (worker_threads > gate::get().user_works.maximum_size() || completion_port_threads > gate::get().async_works.maximum_size()) return false;
   gate::get().user_works.minimum_size(worker_threads == 0 ? 1 : worker_threads);
   gate::get().async_works.minimum_size(completion_port_threads == 0 ? 1 : completion_port_threads);
-  gate::get().refresh();
   return true;
 }
 
