@@ -30,7 +30,7 @@ using namespace xtdc_gui;
 namespace {
   static void copy_directory(const string& source_dir, const string& destination_dir, bool recursive) {
     auto dir = directory_info(source_dir);
-    if (!dir.exists()) throw_helper::throws(exception_case::directory_not_found, string::format("Source directory not found: {}", dir.full_name()).chars().c_str());
+    if (!dir.exists()) throw_helper::throws(exception_case::directory_not_found, string::format("Source directory not found: {}", dir.full_name()).c_str());
     
     directory::create_directory(destination_dir);
     
@@ -91,7 +91,7 @@ main_form::main_form() {
   
   startup_open_recent_projects_list_box_.double_click += [&] {
     if (startup_open_recent_projects_list_box_.selected_index() != startup_open_recent_projects_list_box_.npos) {
-      if (!directory::exists(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()].chars().c_str())) message_box::show(*this, string::format("Project \"{}\" does not exists!", properties::settings::default_settings().open_recent_projects()[startup_open_recent_projects_list_box_.selected_index()]), "Open project", message_box_buttons::ok, message_box_icon::error);
+      if (!directory::exists(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()])) message_box::show(*this, string::format("Project \"{}\" does not exists!", properties::settings::default_settings().open_recent_projects()[startup_open_recent_projects_list_box_.selected_index()]), "Open project", message_box_buttons::ok, message_box_icon::error);
       else open_project(properties::settings::default_settings().open_recent_projects().split(';')[startup_open_recent_projects_list_box_.selected_index()]);
     }
   };
@@ -645,7 +645,7 @@ main_form::main_form() {
           progress_dialog_->marquee(true);
           progress_dialog_->show_sheet_dialog(*this);
         });
-        process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", as<string>(e.argument()))).create_no_window(true)).wait_for_exit();
+        process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", as<string>(e.argument()))).create_no_window(true));
       };
       background_worker_->run_worker_completed += [&] {
         begin_invoke([&] {
@@ -746,7 +746,7 @@ void main_form::new_project(const string& project_path, project_type type, proje
   add_to_open_recent_projects(project_path);
   background_worker_ = xtd::new_uptr<background_worker>();
   background_worker_->do_work += [&](object & sender, do_work_event_args & e) {
-    std::tuple<string, string, string> new_project = *as<ptr<std::tuple<string, string, string >>> (e.argument());
+    auto new_project = *as<ptr<std::tuple<string, string, string >>> (e.argument());
     begin_invoke([&] {
       progress_dialog_ = xtd::new_uptr<progress_dialog>();
       progress_dialog_->text(string::format("Creating {} project", path::get_file_name(std::get<2>(new_project))));
@@ -754,8 +754,8 @@ void main_form::new_project(const string& project_path, project_type type, proje
       progress_dialog_->marquee(true);
       progress_dialog_->show_sheet_dialog(*this);
     });
-    process::start(process_start_info().file_name("xtdc").arguments(string::format("new {} -s {} {}", std::get<0>(new_project), std::get<1>(new_project), std::get<2>(new_project)).chars().c_str()).create_no_window(true)).wait_for_exit();
-    process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", std::get<2>(new_project)).chars().c_str()).create_no_window(true)).wait_for_exit();
+    process::start(process_start_info().file_name("xtdc").arguments(string::format("new {} -s {} {}", std::get<0>(new_project), std::get<1>(new_project), std::get<2>(new_project))).create_no_window(true)).wait_for_exit();
+    process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", std::get<2>(new_project))).create_no_window(true));
   };
   background_worker_->run_worker_completed += [&] {
     begin_invoke([&] {
@@ -785,7 +785,7 @@ void main_form::open_project(const string& project_path) {
       progress_dialog_->marquee(true);
       progress_dialog_->show_sheet_dialog(*this);
     });
-    process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", as<string>(e.argument()))).create_no_window(true)).wait_for_exit();
+    process::start(process_start_info().file_name("xtdc").arguments(string::format("open {}", as<string>(e.argument()))).create_no_window(true));
   };
   background_worker_->run_worker_completed += [&] {
     begin_invoke([&] {
@@ -829,7 +829,7 @@ void main_form::run_project(const string& project_path) {
       progress_dialog_->marquee(true);
       progress_dialog_->show_sheet_dialog(*this);
     });
-    process::start(process_start_info().file_name("xtdc").arguments(string::format("run --no_wait {}", as<string>(e.argument()))).create_no_window(true)).wait_for_exit();
+    process::start(process_start_info().file_name("xtdc").arguments(string::format("run {}", as<string>(e.argument()))).create_no_window(true));
   };
   background_worker_->run_worker_completed += [&] {
     begin_invoke([&] {
