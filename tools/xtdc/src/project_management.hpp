@@ -384,20 +384,20 @@ namespace xtdc_command {
     }
     
     xtd::array<xtd::string> get_system_information(bool release) const {
-      static xtd::collections::generic::list<xtd::string> system_information;
-      static bool exception_throwed = false;
+      static auto system_information = xtd::collections::generic::list<xtd::string> {};
+      static auto exception_throwed = false;
       if (!exception_throwed && system_information.count() == 0) {
         auto build_dir = xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path();
-        if (!xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt"))) {
-          try {
-            change_current_directory current_directory {build_dir};
-            launch_process("cmake", "--system-information xtd_si.txt", false, false);
-          } catch (...) {
-            exception_throwed = true;
+        try {
+          if (!xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt"))) {
+            auto current_directory = change_current_directory {build_dir};
+            launch_process("cmake", xtd::string {"--system-information xtd_si.txt"}, false, false);
           }
+        } catch (...) {
+          exception_throwed = true;
         }
-        if (xtd::io::file::exists(xtd::io::path::combine(build_path(), "xtd_si.txt")))
-          system_information = xtd::io::file::read_all_lines(xtd::io::path::combine(build_path(), "xtd_si.txt"));
+        if (xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt")))
+          system_information = xtd::io::file::read_all_lines(xtd::io::path::combine(build_dir, "xtd_si.txt"));
       }
       return system_information.to_array();
     }
