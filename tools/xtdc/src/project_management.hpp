@@ -151,7 +151,7 @@ namespace xtdc_command {
     operation_status build(const xtd::string& target, bool clean_first, bool release, bool verbose = true) const {
       if (!is_path_already_exist_and_not_empty(path_)) return operation_status::not_exist;
       if (clean_first) clean(release, verbose);
-      else generate_project(verbose);
+      else generate_project(verbose, verbose);
       if (last_exit_code() != EXIT_SUCCESS) return operation_status::clean_error;
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
       if (xtd::environment::os_version().is_windows_platform())
@@ -606,13 +606,13 @@ namespace xtdc_command {
       else if (xtd::environment::os_version().is_macos_platform() && (first_generation || !xtd::io::directory::exists(xtd::io::path::combine(build_path(), xtd::string::format("{}.xcodeproj", name)))))
         launch_process("cmake", xtd::string::format("-S {} -B {} -G \"Xcode\"{}", path_, build_path(), get_toolchain()), false, verbose);
       else if (xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform()) {
-        if (first_generation || !xtd::io::file::exists(xtd::io::path::combine(build_path(), "Debug", "makefile"))) {
+        if (first_generation || !xtd::io::file::exists(xtd::io::path::combine(build_path(), "Debug", "Makefile"))) {
           xtd::io::directory::create_directory(xtd::io::path::combine(build_path(), "Debug"));
           change_current_directory current_directory_debug {xtd::io::path::combine(build_path(), "Debug")};
           launch_process("cmake", xtd::string::format("-S {} -B {} -G \"Unix Makefiles\"{}", path_, xtd::io::path::combine(build_path(), "Debug"), get_toolchain()), false, verbose);
         }
         
-        if (first_generation || !xtd::io::file::exists(xtd::io::path::combine(build_path(), "Release", "makefile"))) {
+        if (first_generation || !xtd::io::file::exists(xtd::io::path::combine(build_path(), "Release", "Makefile"))) {
           xtd::io::directory::create_directory(xtd::io::path::combine(build_path(), "Release"));
           change_current_directory current_directory_release {xtd::io::path::combine(build_path(), "Release")};
           launch_process("cmake", xtd::string::format("-S {} -B {} -G \"Unix Makefiles\"", path_, xtd::io::path::combine(build_path(), "Release"), get_toolchain()), false, verbose);
