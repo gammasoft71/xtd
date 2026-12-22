@@ -262,7 +262,7 @@ namespace xtdc_command {
 
       auto process = xtd::diagnostics::process {};
       process.start_info(xtd::diagnostics::process_start_info(target_path, xtd::string::join(" ", args.select([](auto arg) {return arg.contains(' ') ? arg.quoted() : arg;}))));
-      process.start_info().use_shell_execute(is_gui(target_path));
+      process.start_info().use_shell_execute(xtd::environment::os_version().is_macos_platform() && is_gui(target_path));
       process.start_info().create_no_window(is_gui(target_path));
       //xtd::console::write_line("execute : \"{}\" with arguments \"{}\"", process.start_info().file_name(), process.start_info().arguments());
       process.start();
