@@ -85,7 +85,7 @@ namespace {
       auto& [command, indices] = commands[name];
       if (command.empty()) {
         auto ss = stringstream {};
-        ss << "addr2line -C -f -e \"" << name << "\"";
+        ss << "addr2line -C -f -e \"" << name << "\" 2>/dev/null";
         command = ss.str();
       }
       auto ss = stringstream {};
