@@ -84,7 +84,7 @@ namespace xtdc_command {
   public:
     explicit project_management(const xtd::string& output) : path_(output.chars().c_str()) {}
     
-    static xtd::array<project_sdk> get_valid_sdks(project_type type) {
+    static auto get_valid_sdks(project_type type) -> xtd::array<project_sdk> {
       switch (type) {
         case project_type::unknown: return {project_sdk::none};
         case project_type::blank_solution: return {project_sdk::none, project_sdk::xtd/*, project_sdk::xtd_c*/};
@@ -97,7 +97,7 @@ namespace xtdc_command {
       xtd::helpers::throw_helper::throws(xtd::helpers::exception_case::argument, "type is not project_type valid value");
     }
     
-    static xtd::array<project_language> get_valid_languages(project_sdk sdk) {
+    static auto get_valid_languages(project_sdk sdk) -> xtd::array<project_language> {
       switch (sdk) {
         case project_sdk::none: return {project_language::cpp, project_language::c, project_language::csharp, project_language::objectivec, project_language::objectivecpp, project_language::swift};
         case project_sdk::catch2: return {project_language::c, project_language::cpp};
@@ -122,7 +122,7 @@ namespace xtdc_command {
       xtd::helpers::throw_helper::throws(xtd::helpers::exception_case::argument, "sdk is not project_sdk valid value");
     }
     
-    operation_status add(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const {
+    auto add(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const -> operation_status {
       auto sdks = get_valid_sdks(type);
       if (std::find(sdks.begin(), sdks.end(), sdk) == sdks.end()) return operation_status::invalid_sdk;
       auto languages = get_valid_languages(sdk);
@@ -148,7 +148,7 @@ namespace xtdc_command {
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
 
-    operation_status build(const xtd::string& target, bool clean_first, bool release, bool verbose = true) const {
+    auto build(const xtd::string& target, bool clean_first, bool release, bool verbose = true) const -> operation_status {
       if (!is_path_already_exist_and_not_empty(path_)) return operation_status::not_exist;
       if (clean_first) clean(release, verbose);
       else generate_project(release, verbose);
@@ -163,7 +163,7 @@ namespace xtdc_command {
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
 
-    operation_status clean(bool release, bool verbose = true) const {
+    auto clean(bool release, bool verbose = true) const -> operation_status {
       if (!is_path_already_exist_and_not_empty(path_)) return operation_status::not_exist;
       auto build_path = xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(this->build_path(), release ? "Release" : "Debug") : this->build_path();
       if (xtd::io::directory::exists(build_path)) xtd::io::directory::remove(build_path, true);
@@ -171,7 +171,7 @@ namespace xtdc_command {
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
     
-    operation_status create(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const {
+    auto create(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const -> operation_status {
       auto sdks = get_valid_sdks(type);
       if (std::find(sdks.begin(), sdks.end(), sdk) == sdks.end()) return operation_status::invalid_sdk;
       auto languages = get_valid_languages(sdk);
@@ -192,7 +192,7 @@ namespace xtdc_command {
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
     
-    operation_status generate(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const {
+    auto generate(const xtd::string& name, project_type type, project_sdk sdk, project_language language, bool release) const -> operation_status {
       auto sdks = get_valid_sdks(type);
       if (std::find(sdks.begin(), sdks.end(), sdk) == sdks.end()) return operation_status::invalid_sdk;
       auto languages = get_valid_languages(sdk);
@@ -213,14 +213,14 @@ namespace xtdc_command {
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
     
-    operation_status install(bool release) const {
+    auto install(bool release) const -> operation_status {
       if (!is_path_already_exist_and_not_empty(path_)) return operation_status::not_exist;
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
       build("install", false, release);
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
     
-    xtd::string open(bool release) const {
+    auto open(bool release) const -> xtd::string {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Open project aborted.", path_);
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
       generate_project(release);
@@ -242,7 +242,7 @@ namespace xtdc_command {
       return xtd::string::format("{0}The project {1} was opened successfully.{0}", xtd::environment::new_line(), get_name(release));
     }
     
-    xtd::string update(const xtd::string& target, bool release) const {
+    auto update(const xtd::string& target, bool release) const -> xtd::string {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Update project aborted.", path_);
       change_current_directory current_directory {build_path()};
       generate_project(target, release);
@@ -250,7 +250,7 @@ namespace xtdc_command {
       return xtd::string::format("{0}The roject {1} was updated sucessfully.{0}", xtd::environment::new_line(), get_name(release));
     }
     
-    xtd::string run(const xtd::string& target, bool release, bool no_wait, xtd::collections::generic::list<xtd::string>& args) const {
+    auto run(const xtd::string& target, bool release, bool no_wait, xtd::collections::generic::list<xtd::string>& args) const -> xtd::string {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Run project aborted.", path_);
       
       build(target, false, release, false);
@@ -270,7 +270,7 @@ namespace xtdc_command {
       return "";
     }
     
-    const xtd::collections::generic::list<xtd::string>& targets(bool release) const {
+    auto targets(bool release) const -> const xtd::collections::generic::list<xtd::string>& {
       static auto targets = xtd::collections::generic::list<xtd::string> {};
       if (targets.count()) return targets;
 
@@ -280,7 +280,7 @@ namespace xtdc_command {
       return targets;
     }
     
-    xtd::string test(bool release) const {
+    auto test(bool release) const -> xtd::string {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Test project aborted.", path_);
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
       build("", false, release);
@@ -289,7 +289,7 @@ namespace xtdc_command {
       return "";
     }
     
-    xtd::string uninstall(bool release) const {
+    auto uninstall(bool release) const -> xtd::string {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Uninstall project aborted.", path_);
       if (!xtd::io::file::exists(xtd::io::path::combine(xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path(), "install_manifest.txt"))) return xtd::string::format("File {} does not exists! Uninstall project aborted.", xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : xtd::io::path::combine(build_path(), "install_manifest.txt"));
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
@@ -307,7 +307,7 @@ namespace xtdc_command {
     }
     
   private:
-    const xtd::string& get_name(bool release) const {
+    auto get_name(bool release) const -> const xtd::string& {
       static auto name = xtd::string {};
       if (!xtd::string::is_empty(name)) return name;
 
@@ -321,7 +321,7 @@ namespace xtdc_command {
       return name;
     }
     
-    const xtd::string& get_target_path(const xtd::string& target, bool release) const {
+    auto get_target_path(const xtd::string& target, bool release) const -> const xtd::string& {
       static auto target_paths = xtd::collections::generic::dictionary<xtd::string, xtd::string> {};
       if (target_paths.contains_key(target)) return target_paths[target];
 
@@ -346,7 +346,7 @@ namespace xtdc_command {
       return " --toolchain=" + toolchain.quoted();
     }
 
-    const xtd::string& get_first_target_path(bool release) const {
+    auto get_first_target_path(bool release) const -> const xtd::string& {
       static auto first_target_path = xtd::string {};
       if (first_target_path != "") return first_target_path;
 
@@ -366,7 +366,7 @@ namespace xtdc_command {
       return first_target_path;
     }
     
-    xtd::string make_platform_target_path(const xtd::string& path, const xtd::string& target, bool release) const {
+    auto make_platform_target_path(const xtd::string& path, const xtd::string& target, bool release) const -> xtd::string {
       if (xtd::environment::os_version().is_windows_platform() && xtd::io::file::exists(xtd::io::path::combine(path, release ? "Release" : "Debug", xtd::string::format("{}.exe", target)))) return xtd::io::path::combine(path, release ? "Release" : "Debug", xtd::string::format("{}.exe", target));
       if (xtd::environment::os_version().is_macos_platform() && xtd::io::directory::exists(xtd::io::path::combine(path, release ? "Release" : "Debug", xtd::string::format("{}.app", target)))) return xtd::io::path::combine(path, release ? "Release" : "Debug", xtd::string::format("{}.app", target));
       if (xtd::environment::os_version().is_macos_platform() && xtd::io::file::exists(xtd::io::path::combine(path, release ? "Release" : "Debug", target))) return xtd::io::path::combine(path, release ? "Release" : "Debug", target);
@@ -374,7 +374,7 @@ namespace xtdc_command {
       return "";
     }
     
-    bool is_windows_gui_app(const xtd::string& path) const {
+    auto is_windows_gui_app(const xtd::string& path) const -> bool {
       if (!xtd::io::file::exists(path)) return false;
       auto bytes = xtd::io::file::read_all_bytes(path);
       // read PE Format : https://docs.microsoft.com/en-us/windows/win32/debug/pe-format
@@ -382,7 +382,7 @@ namespace xtdc_command {
       return xtd::bit_converter::to_uint16(bytes, xtd::bit_converter::to_uint16(bytes, 0x3C) + 92) == 2;
     }
     
-    bool is_linux_gui_app(const xtd::string& path) const {
+    auto is_linux_gui_app(const xtd::string& path) const -> bool {
       if (!xtd::io::file::exists(path)) return false;
       auto config_file = xtd::io::path::combine({xtd::environment::get_folder_path(xtd::environment::special_folder::home), ".local", "share", "applications", xtd::string::format("{}.desktop", xtd::io::path::get_file_name(path))});
       if (!xtd::io::file::exists(config_file)) return false;
@@ -392,17 +392,17 @@ namespace xtdc_command {
       return false;
     }
     
-    bool is_macos_gui_app(const xtd::string& path) const {
+    auto is_macos_gui_app(const xtd::string& path) const -> bool {
       return xtd::io::path::has_extension(path) && xtd::io::path::get_extension(path) == ".app";
     }
     
-    bool is_gui(const xtd::string& path) const {
+    auto is_gui(const xtd::string& path) const -> bool {
       if (xtd::environment::os_version().is_windows_platform()) return is_windows_gui_app(path);
       if (xtd::environment::os_version().is_macos_platform()) return is_macos_gui_app(path);
       return is_linux_gui_app(path);
     }
     
-    const xtd::collections::generic::list<xtd::string>& get_system_information(bool release) const {
+    auto get_system_information(bool release) const -> const xtd::collections::generic::list<xtd::string>& {
       static auto system_information = xtd::collections::generic::list<xtd::string> {};
       static auto exception_throwed = false;
       if (exception_throwed || system_information.count() != 0) return system_information;
@@ -420,10 +420,10 @@ namespace xtdc_command {
       return system_information;
     }
     
-    xtd::string build_path() const {return xtd::io::path::combine(path_, "build");}
-    xtd::int32 last_exit_code() const {return last_exit_code_;}
+    auto build_path() const -> xtd::string {return xtd::io::path::combine(path_, "build");}
+    auto last_exit_code() const -> xtd::int32 {return last_exit_code_;}
     
-    void create_blank_solution(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) {
+    auto create_blank_solution(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_blank_solution_project(path_).create(name, create_solution); break;
           //case project_sdk::xtd_c: xtd_blank_solution_project(path_).create(name, create_solution); break;
@@ -438,7 +438,7 @@ namespace xtdc_command {
       }
     }
     
-    void create_console(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const {
+    auto create_console(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_console_project(path_).create(name, create_solution); break;
         //case project_sdk::xtd_c: xtd_c_console_project(path_).create(name, create_solution); break;
@@ -453,7 +453,7 @@ namespace xtdc_command {
       }
     }
     
-    void create_gui(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const {
+    auto create_gui(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const -> void {
       std::map<project_sdk, xtd::action<const xtd::string&, bool>> {
         {project_sdk::appkit, {appkit_gui_project {path_}, &appkit_gui_project::create}},
         {project_sdk::appkit_c, {appkit_c_gui_project {path_}, &appkit_c_gui_project::create}},
@@ -474,7 +474,7 @@ namespace xtdc_command {
       } [sdk](name, create_solution);
     }
     
-    void create_shared_library(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const {
+    auto create_shared_library(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_shared_library_project(path_).create(name, create_solution); break;
         //case project_sdk::xtd_c: xtd_c_shared_library_project(path_).create(name, create_solution); break;
@@ -489,7 +489,7 @@ namespace xtdc_command {
       }
     }
     
-    void create_static_library(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const {
+    auto create_static_library(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_static_library_project(path_).create(name, create_solution); break;
         //case project_sdk::xtd_c: xtd_c_static_library_project(path_).create(name, create_solution); break;
@@ -503,7 +503,7 @@ namespace xtdc_command {
       }
     }
     
-    void create_unit_test_application(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const {
+    auto create_unit_test_application(const xtd::string& name, project_sdk sdk, project_language language, bool create_solution) const -> void {
       std::map<project_sdk, xtd::action<const xtd::string&, bool>> {
         {project_sdk::catch2, {catch2_unit_test_application_project {path_}, &catch2_unit_test_application_project::create}},
         {project_sdk::gtest, {gtest_unit_test_application_project {path_}, &gtest_unit_test_application_project::create}},
@@ -512,18 +512,18 @@ namespace xtdc_command {
       } [sdk](name, create_solution);
     }
     
-    void create_doxygen_txt(const xtd::string& name) const {
+    auto create_doxygen_txt(const xtd::string& name) const -> void {
       xtd::io::file::write_all_text(xtd::io::path::combine(path_, ".doxygen.txt"), xtd::io::path::combine(xtd::environment::get_folder_path(xtd::environment::special_folder::xtd_resources), "texts", "doxygen.txt"));
     }
     
-    void create_readme_md(const xtd::string& name) const {
+    auto create_readme_md(const xtd::string& name) const -> void {
       xtd::array<xtd::string> lines {
         xtd::string::format("# {}", name),
       };
       xtd::io::file::write_all_lines(xtd::io::path::combine(path_, "README.md"), lines);
     }
     
-    void generate_blank_solution(const xtd::string& name, project_sdk sdk, project_language language) {
+    auto generate_blank_solution(const xtd::string& name, project_sdk sdk, project_language language) -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_blank_solution_project(path_).generate(name); break;
           //case project_sdk::xtd_c: xtd_blank_solution_project(path_).generate(name); break;
@@ -538,7 +538,7 @@ namespace xtdc_command {
       }
     }
     
-    void generate_console(const xtd::string& name, project_sdk sdk, project_language language) const {
+    auto generate_console(const xtd::string& name, project_sdk sdk, project_language language) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_console_project(path_).generate(name); break;
         //case project_sdk::xtd_c: xtd_c_console_project(path_).generate(name); break;
@@ -553,7 +553,7 @@ namespace xtdc_command {
       }
     }
     
-    void generate_gui(const xtd::string& name, project_sdk sdk, project_language language) const {
+    auto generate_gui(const xtd::string& name, project_sdk sdk, project_language language) const -> void {
       std::map<project_sdk, xtd::action<const xtd::string&>> {
         {project_sdk::appkit, {appkit_gui_project {path_}, &appkit_gui_project::generate}},
         {project_sdk::appkit_c, {appkit_c_gui_project {path_}, &appkit_c_gui_project::generate}},
@@ -574,7 +574,7 @@ namespace xtdc_command {
       } [sdk](name);
     }
     
-    void generate_shared_library(const xtd::string& name, project_sdk sdk, project_language language) const {
+    auto generate_shared_library(const xtd::string& name, project_sdk sdk, project_language language) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_shared_library_project(path_).generate(name); break;
         //case project_sdk::xtd_c: xtd_c_shared_library_project(path_).generate(name); break;
@@ -589,7 +589,7 @@ namespace xtdc_command {
       }
     }
     
-    void generate_static_library(const xtd::string& name, project_sdk sdk, project_language language) const {
+    auto generate_static_library(const xtd::string& name, project_sdk sdk, project_language language) const -> void {
       switch (sdk) {
         case project_sdk::xtd: xtd_static_library_project(path_).generate(name); break;
         //case project_sdk::xtd_c: xtd_c_static_library_project(path_).generate(name); break;
@@ -603,7 +603,7 @@ namespace xtdc_command {
       }
     }
     
-    void generate_unit_test_application(const xtd::string& name, project_sdk sdk, project_language language) const {
+    auto generate_unit_test_application(const xtd::string& name, project_sdk sdk, project_language language) const -> void {
       std::map<project_sdk, xtd::action<const xtd::string&>> {
         {project_sdk::catch2, {catch2_unit_test_application_project {path_}, &catch2_unit_test_application_project::generate}},
         {project_sdk::gtest, {gtest_unit_test_application_project {path_}, &gtest_unit_test_application_project::generate}},
@@ -612,9 +612,9 @@ namespace xtdc_command {
       } [sdk](name);
     }
     
-    void generate_project(bool release, bool verbose = true) const {generate_project(xtd::io::path::get_file_name(path_), release, verbose);}
+    auto generate_project(bool release, bool verbose = true) const -> void {generate_project(xtd::io::path::get_file_name(path_), release, verbose);}
     
-    void generate_project(xtd::string name, bool release, bool verbose = true) const {
+    auto generate_project(xtd::string name, bool release, bool verbose = true) const -> void {
       bool first_generation = !xtd::io::directory::exists(build_path());
       xtd::io::directory::create_directory(build_path());
       change_current_directory current_directory {build_path()};
@@ -639,21 +639,21 @@ namespace xtdc_command {
       }
     }
     
-    bool is_path_already_exist_and_not_empty(const xtd::string& path) const {
+    auto is_path_already_exist_and_not_empty(const xtd::string& path) const -> bool {
       if (!xtd::io::directory::exists(path_)) return false;
       if (xtd::io::directory::get_file_system_entries(path_).length() == 0) return false;
       if (xtd::environment::os_version().is_macos_platform() && xtd::io::directory::get_file_system_entries(path_).length() == 1 && xtd::io::directory::get_file_system_entries(path_, ".DS_Store").length() == 1) return false;
       return true;
     }
     
-    void launch_process(const xtd::string& file_name) const {launch_process(file_name, false);}
-    void launch_process(const xtd::string& file_name, bool shell_execute) const {launch_process(file_name, shell_execute, false);}
-    void launch_process(const xtd::string& file_name, bool shell_execute, bool verbose) const {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose);}
-    void launch_process(const xtd::string& file_name, bool shell_execute, bool verbose, bool no_wait) const {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose, no_wait);}
-    void launch_process(const xtd::string& file_name, const xtd::string& arguments) const {launch_process(file_name, arguments, false);}
-    void launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute) const {launch_process(file_name, arguments, shell_execute, false);}
-    void launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose) const {launch_process(file_name, arguments, shell_execute, verbose, false);}
-    void launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose, bool no_wait) const {
+    auto launch_process(const xtd::string& file_name) const -> void {launch_process(file_name, false);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute) const -> void {launch_process(file_name, shell_execute, false);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose) const -> void {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose, bool no_wait) const -> void {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose, no_wait);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments) const -> void {launch_process(file_name, arguments, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute) const -> void {launch_process(file_name, arguments, shell_execute, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose) const -> void {launch_process(file_name, arguments, shell_execute, verbose, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose, bool no_wait) const -> void {
       xtd::diagnostics::process process;
       process.start_info({file_name, arguments});
       process.start_info().use_shell_execute(shell_execute);
