@@ -151,7 +151,7 @@ namespace xtdc_command {
     operation_status build(const xtd::string& target, bool clean_first, bool release, bool verbose = true) const {
       if (!is_path_already_exist_and_not_empty(path_)) return operation_status::not_exist;
       if (clean_first) clean(release, verbose);
-      else generate_project(verbose, verbose);
+      else generate_project(release, verbose);
       if (last_exit_code() != EXIT_SUCCESS) return operation_status::clean_error;
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
       if (xtd::environment::os_version().is_windows_platform())
@@ -252,14 +252,15 @@ namespace xtdc_command {
     
     xtd::string run(const xtd::string& target, bool release, bool no_wait, xtd::collections::generic::list<xtd::string>& args) const {
       if (!is_path_already_exist_and_not_empty(path_)) return xtd::string::format("Path {} does not exists or is empty! Run project aborted.", path_);
+      
       build(target, false, release, false);
       if (last_exit_code() != EXIT_SUCCESS) return "Build error! Run project aborted.";
-      change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
-      auto target_path = xtd::string::is_empty(target) ? get_first_target_path(release) : get_target_path(target, release);
-      //if (xtd::string::is_empty(target_path)) return "The target does not exist! Run project aborted.";
-      if (!((xtd::environment::os_version().is_macos_platform() && is_gui(target_path) && xtd::io::directory::exists(target_path)) || xtd::io::file::exists(target_path))) return xtd::string::format("The target \"{}\" does not exist! Run project aborted.", target_path);
       
-      xtd::diagnostics::process process;
+      auto current_directory = change_current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
+      auto target_path = xtd::string::is_empty(target) ? get_first_target_path(release) : get_target_path(target, release);
+      if (!((xtd::environment::os_version().is_macos_platform() && is_gui(target_path) && xtd::io::directory::exists(target_path)) || xtd::io::file::exists(target_path))) return xtd::string::format("The target \"{}\" does not exist! Run project aborted.", target_path);
+
+      auto process = xtd::diagnostics::process {};
       process.start_info(xtd::diagnostics::process_start_info(target_path, xtd::string::join(" ", args.select([](auto arg) {return arg.contains(' ') ? arg.quoted() : arg;}))));
       process.start_info().use_shell_execute(is_gui(target_path));
       process.start_info().create_no_window(is_gui(target_path));
@@ -269,13 +270,14 @@ namespace xtdc_command {
       return "";
     }
     
-    xtd::array<xtd::string> targets(bool release) const {
-      static xtd::collections::generic::list<xtd::string> targets;
-      if (targets.count() == 0)
-        for (const auto& line : get_system_information(release))
-          if (line.index_of("_BINARY_DIR:STATIC=") != xtd::string::npos)
-            targets.add(line.substring(0, line.index_of("_BINARY_DIR:STATIC=")));
-      return targets.to_array();
+    const xtd::collections::generic::list<xtd::string>& targets(bool release) const {
+      static auto targets = xtd::collections::generic::list<xtd::string> {};
+      if (targets.count()) return targets;
+
+      for (const auto& line : get_system_information(release))
+        if (line.index_of("_BINARY_DIR:STATIC=") != xtd::string::npos)
+          targets.add(line.substring(0, line.index_of("_BINARY_DIR:STATIC=")));
+      return targets;
     }
     
     xtd::string test(bool release) const {
@@ -305,26 +307,33 @@ namespace xtdc_command {
     }
     
   private:
-    xtd::string& get_name(bool release) const {
-      static xtd::string name;
-      if (xtd::string::is_empty(name)) {
-        for (const auto& line : get_system_information(release)) {
-          if (line.starts_with("CMAKE_PROJECT_NAME:STATIC=")) {
-            name = line.replace("CMAKE_PROJECT_NAME:STATIC=", xtd::string::empty_string);
-            break;
-          }
+    const xtd::string& get_name(bool release) const {
+      static auto name = xtd::string {};
+      if (!xtd::string::is_empty(name)) return name;
+
+      for (const auto& line : get_system_information(release)) {
+        if (line.starts_with("CMAKE_PROJECT_NAME:STATIC=")) {
+          name = line.replace("CMAKE_PROJECT_NAME:STATIC=", xtd::string::empty_string);
+          break;
         }
       }
       if (xtd::string::is_empty(name)) name = xtd::io::path::get_file_name(path_);
       return name;
     }
     
-    xtd::string get_target_path(const xtd::string& target, bool release) const {
+    const xtd::string& get_target_path(const xtd::string& target, bool release) const {
+      static auto target_paths = xtd::collections::generic::dictionary<xtd::string, xtd::string> {};
+      if (target_paths.contains_key(target)) return target_paths[target];
+
       for (const auto& line : get_system_information(release))
-        if (line.starts_with(xtd::string::format("{}_BINARY_DIR:STATIC=", target)))
-          return make_platform_target_path(line.replace(xtd::string::format("{}_BINARY_DIR:STATIC=", target), xtd::string::empty_string), target, release);
-      if (xtd::environment::os_version().is_linux()) return xtd::io::path::combine(build_path(), release ? "Release" : "Debug", target);
-      return xtd::io::path::combine(build_path(), release ? "Release" : "Debug", target, target);
+        if (line.starts_with(xtd::string::format("{}_BINARY_DIR:STATIC=", target))) {
+          target_paths[target] = make_platform_target_path(line.replace(xtd::string::format("{}_BINARY_DIR:STATIC=", target), xtd::string::empty_string), target, release);
+          return target_paths[target];
+        }
+      
+      if (xtd::environment::os_version().is_linux()) target_paths[target] = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", target);
+      else target_paths[target] = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", target, target);
+      return target_paths[target];
     }
 
     static auto get_toolchain() noexcept -> xtd::string {
@@ -337,14 +346,24 @@ namespace xtdc_command {
       return " --toolchain=" + toolchain.quoted();
     }
 
-    xtd::string get_first_target_path(bool release) const {
+    const xtd::string& get_first_target_path(bool release) const {
+      static auto first_target_path = xtd::string {};
+      if (first_target_path != "") return first_target_path;
+
       for (const auto& line : get_system_information(release))
-        if (line.index_of("_BINARY_DIR:STATIC=") != xtd::string::npos) return make_platform_target_path(line.replace(xtd::string::format("{}_BINARY_DIR:STATIC=", line.substring(0, line.index_of("_BINARY_DIR:STATIC="))), xtd::string::empty_string), line.substring(0, line.index_of("_BINARY_DIR:STATIC=")), release);
-      if (xtd::environment::os_version().is_windows_platform()) return xtd::io::path::combine(build_path(), xtd::io::path::get_file_name(path_), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_));
-      if (xtd::environment::os_version().is_macos_platform()) return xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_), xtd::io::path::get_file_name(path_));
-      auto target_path = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_), xtd::io::path::get_file_name(path_));
-      if (xtd::io::file::exists(target_path)) return target_path;
-      return xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_));
+        if (line.index_of("_BINARY_DIR:STATIC=") != xtd::string::npos) {
+          first_target_path = make_platform_target_path(line.replace(xtd::string::format("{}_BINARY_DIR:STATIC=", line.substring(0, line.index_of("_BINARY_DIR:STATIC="))), xtd::string::empty_string), line.substring(0, line.index_of("_BINARY_DIR:STATIC=")), release);
+          return first_target_path;
+        }
+
+      if (xtd::environment::os_version().is_windows_platform()) first_target_path = xtd::io::path::combine(build_path(), xtd::io::path::get_file_name(path_), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_));
+      else if (xtd::environment::os_version().is_macos_platform()) first_target_path = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_), xtd::io::path::get_file_name(path_));
+      else {
+        auto target_path = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_), xtd::io::path::get_file_name(path_));
+        if (xtd::io::file::exists(target_path)) first_target_path = target_path;
+        else first_target_path = xtd::io::path::combine(build_path(), release ? "Release" : "Debug", xtd::io::path::get_file_name(path_));
+      }
+      return first_target_path;
     }
     
     xtd::string make_platform_target_path(const xtd::string& path, const xtd::string& target, bool release) const {
@@ -383,23 +402,22 @@ namespace xtdc_command {
       return is_linux_gui_app(path);
     }
     
-    xtd::array<xtd::string> get_system_information(bool release) const {
+    const xtd::collections::generic::list<xtd::string>& get_system_information(bool release) const {
       static auto system_information = xtd::collections::generic::list<xtd::string> {};
       static auto exception_throwed = false;
-      if (!exception_throwed && system_information.count() == 0) {
-        auto build_dir = xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path();
-        try {
-          if (!xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt"))) {
-            auto current_directory = change_current_directory {build_dir};
-            launch_process("cmake", xtd::string {"--system-information xtd_si.txt"}, false, false);
-          }
-        } catch (...) {
-          exception_throwed = true;
+      if (exception_throwed || system_information.count() != 0) return system_information;
+      auto build_dir = xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path();
+      try {
+        if (!xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt"))) {
+          auto current_directory = change_current_directory {build_dir};
+          launch_process("cmake", xtd::string {"--system-information xtd_si.txt"}, false, false);
         }
-        if (xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt")))
-          system_information = xtd::io::file::read_all_lines(xtd::io::path::combine(build_dir, "xtd_si.txt"));
+      } catch (...) {
+        exception_throwed = true;
       }
-      return system_information.to_array();
+      if (xtd::io::file::exists(xtd::io::path::combine(build_dir, "xtd_si.txt")))
+        system_information = xtd::io::file::read_all_lines(xtd::io::path::combine(build_dir, "xtd_si.txt"));
+      return system_information;
     }
     
     xtd::string build_path() const {return xtd::io::path::combine(path_, "build");}
