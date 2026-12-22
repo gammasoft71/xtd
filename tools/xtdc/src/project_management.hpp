@@ -621,9 +621,10 @@ namespace xtdc_command {
       if (!first_generation && xtd::string::is_empty(name)) name = get_name(release);
       if (xtd::environment::os_version().is_windows_platform() && (first_generation || (!xtd::io::file::exists(xtd::io::path::combine(build_path(), xtd::string::format("{}.slnx", name))) && !xtd::io::file::exists(xtd::io::path::combine(build_path(), xtd::string::format("{}.sln", name))))))
         launch_process("cmake", xtd::string::format("-S {} -B {}{}", path_, build_path(), get_toolchain()), false, verbose);
-      else if (xtd::environment::os_version().is_macos_platform() && (first_generation || !xtd::io::directory::exists(xtd::io::path::combine(build_path(), xtd::string::format("{}.xcodeproj", name)))))
+      else if (xtd::environment::os_version().is_macos_platform() && (first_generation || !xtd::io::directory::exists(xtd::io::path::combine(build_path(), xtd::string::format("{}.xcodeproj", name))))) {
         launch_process("cmake", xtd::string::format("-S {} -B {} -G \"Xcode\"{}", path_, build_path(), get_toolchain()), false, verbose);
-      else if (xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform()) {
+        set_cmake_syntax_highlighting_to_xcode(release, false);
+      } else if (xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform()) {
         if (first_generation || !xtd::io::file::exists(xtd::io::path::combine(build_path(), "Debug", "Makefile"))) {
           xtd::io::directory::create_directory(xtd::io::path::combine(build_path(), "Debug"));
           change_current_directory current_directory_debug {xtd::io::path::combine(build_path(), "Debug")};
@@ -666,6 +667,54 @@ namespace xtdc_command {
       }
     }
     
+    auto set_cmake_syntax_highlighting_to_xcode(bool release, bool verbose = false) const -> void {
+      try {
+        launch_process("python3", xtd::string {"--version"}, false, verbose);
+      } catch (...) {
+        last_exit_code_ = EXIT_FAILURE;
+      }
+      if (last_exit_code() == EXIT_SUCCESS) {
+        xtd::io::file::write_all_lines(xtd::io::path::combine(build_path(), "xcmake.py"), {
+          R"(# xcmake.py)",
+          R"(# ---------)",
+          R"(# A lightweight, python3 script for macOS C++ developers that adds syntax highlighting to CMake files (CMakeLists.txt and *.cmake) inside Xcode projects.)",
+          R"(# )",
+          R"(# Copyright (c) 2026 Gammasoft. All rights reserved.)",
+          R"(# )",
+          R"(# Usage: python3 xcmake.py [<project-path>/]<project-name>[.xcodeproj[/project.pbxproj]])",
+          R"()",
+          R"(import re)",
+          R"(import sys)",
+          R"()",
+          R"(if len(sys.argv) < 2:)",
+          R"(  sys.exit(1))",
+          R"()",
+          R"(pbxproj_path = sys.argv[1].rstrip('/'))",
+          R"()",
+          R"(if pbxproj_path.endswith('.xcodeproj'):)",
+          R"(  pbxproj_path = os.path.join(pbxproj_path, 'project.pbxproj'))",
+          R"(elif not pbxproj_path.endswith('.pbxproj'):)",
+          R"(  pbxproj_path += '.xcodeproj/project.pbxproj')",
+          R"()",
+          R"(with open(pbxproj_path, 'r', encoding='utf-8') as f:)",
+          R"(  content = f.read())",
+          R"()",
+          R"(def replace_file_type(match):)",
+          R"(  line = match.group(0))",
+          R"(  if 'lastKnownFileType' in line or 'explicitFileType' in line:)",
+          R"(    return re.sub(r'(?:lastKnownFileType|explicitFileType)\s*=\s*[^;]+;', 'explicitFileType = sourcecode.make;', line))",
+          R"(  return line)",
+          R"()",
+          R"(new_content = re.sub(r'[^\n]*isa = PBXFileReference;[^\n]*(?:CMakeLists\.txt|\.cmake)[^\n]*', replace_file_type, content))",
+          R"()",
+          R"(with open(pbxproj_path, 'w', encoding='utf-8') as f:)",
+          R"(  f.write(new_content))"
+        });
+        launch_process("python3", xtd::string::format("{} {}", xtd::io::path::combine(build_path(), "xcmake.py"), xtd::io::path::combine(build_path(), get_name(release))), false, verbose);
+      }
+      last_exit_code_ = EXIT_SUCCESS;
+    }
+
     mutable xtd::string path_ = xtd::environment::current_directory();
     mutable xtd::int32 last_exit_code_ = EXIT_SUCCESS;
   };
