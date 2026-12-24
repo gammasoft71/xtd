@@ -22,7 +22,7 @@ inline auto __xtd_print_with_file_write__(bool new_line, FILE* file, xtd::string
 }
 
 inline auto __xtd_print_with_ostream_write__(bool new_line, std::ostream& os, xtd::string&& s) -> void {
-  if (!os.good()) xtd::helpers::throw_helper::throws(xtd::helpers::exception_case::io);
+  if (!os.good()) return;
   if (new_line) s += xtd::environment::new_line();
   os.write(s.chars().c_str(), s.length());
 }
