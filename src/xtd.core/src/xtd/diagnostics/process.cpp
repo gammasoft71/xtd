@@ -335,8 +335,12 @@ auto process::wait_for_exit() -> void {
 auto process::wait_for_exit(int32 milliseconds) -> bool {
   if (!data_->handle.has_value()) throw_helper::throws(exception_case::invalid_operation);
   debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, wait...]", data_->handle));
-  if (data_->thread.joinable())
-    if (!data_->thread.join(milliseconds)) return false;
+  try {
+    if (data_->thread.joinable())
+      if (!data_->thread.join(milliseconds)) return false;
+  } catch(const std::exception& e) {
+    debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit exception [{}] throws", type_of(e), e.what()));
+  }
   close();
   debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, exit_code={}, ...exit]", data_->handle, data_->exit_code));
   if (data_->exception_pointer) {

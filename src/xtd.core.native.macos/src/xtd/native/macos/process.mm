@@ -209,46 +209,47 @@ bool process::priority_class(std::intmax_t process, std::int32_t priority) {
 }
 
 intmax_t process::shell_execute(const std::string& verb, const std::string& file_name, const std::string& arguments, const std::string& working_directory, std::int32_t process_window_style) {
+  auto is_shell_execute = is_valid_shell_execute_process(&macos::strings::split, file_name, working_directory);
+  if (!is_shell_execute) {
+    for (const auto& arg : split_arguments(arguments))
+      if (!(is_shell_execute = is_valid_shell_execute_process(&macos::strings::split, arg, working_directory))) break;
+  }
+  auto command_line_args = std::vector<std::string> {};
+  if (is_shell_execute) {
+    if (verb == "runas") {
+      if (file_name == "") return 0;
+      command_line_args.insert(command_line_args.begin(), std::string("do shell script \"") + file_name + (arguments != "" ? " " + arguments : "") + std::string("\" with administrator privileges"));
+      command_line_args.insert(command_line_args.begin(), "-e");
+      command_line_args.insert(command_line_args.begin(), "osascript");
+    } else if (verb == "print") {
+      if (file_name == "") return 0;
+      command_line_args.insert(command_line_args.begin(), file_name);
+      command_line_args.insert(command_line_args.begin(), "lpr");
+    } else if (verb == "" || verb == "open" || verb == "explore" || verb == "edit" || verb == "runas" || verb == "runasuser" || verb == "print") {
+      if (verb == "") command_line_args = split_arguments(arguments);
+      if ((verb == "open" || verb == "runas" || verb == "runasuser") && file_name == "") return 0;
+      if (verb == "explore" && (file_name == "" || !std::filesystem::is_directory(file_name))) return 0;
+      if (verb == "edit" && (file_name == "" || !std::filesystem::is_regular_file(file_name) || (std::filesystem::status(file_name).permissions() & std::filesystem::perms::owner_write) != std::filesystem::perms::owner_write)) return 0;
+      if ((verb == "runas" || verb == "runasuser")  && (file_name == "" || (std::filesystem::status(file_name).permissions() & std::filesystem::perms::owner_exec) != std::filesystem::perms::owner_exec)) return 0;
+      command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name, working_directory));
+      command_line_args.insert(command_line_args.begin(), shell_execute_command());
+      if (command_line_args.size() > 2) command_line_args.insert(command_line_args.begin() + 2, "--args");
+      command_line_args.insert(command_line_args.begin() + 2, "--wait-apps");
+
+    } else {
+      command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name, working_directory));
+      command_line_args.insert(command_line_args.begin(), verb);
+      if (command_line_args.size() > 2 && command_line_args[0] == shell_execute_command()) command_line_args.insert(command_line_args.begin() + 2, "--args");
+      if (command_line_args[0] == shell_execute_command()) command_line_args.insert(command_line_args.begin() + 2, "--wait-apps");
+    }
+  } else {
+    command_line_args = split_arguments(arguments);
+    if (working_directory != "") std::filesystem::current_path(working_directory.c_str());
+    command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name));
+  }
+
   auto process = fork();
   if (process == 0) {
-    auto is_shell_execute = is_valid_shell_execute_process(&macos::strings::split, file_name, working_directory);
-    if (!is_shell_execute) {
-      for (const auto& arg : split_arguments(arguments))
-        if (!(is_shell_execute = is_valid_shell_execute_process(&macos::strings::split, arg, working_directory))) break;
-    }
-    auto command_line_args = std::vector<std::string> {};
-    if (is_shell_execute) {
-      if (verb == "runas") {
-        if (file_name == "") return 0;
-        command_line_args.insert(command_line_args.begin(), std::string("do shell script \"") + file_name + (arguments != "" ? " " + arguments : "") + std::string("\" with administrator privileges"));
-        command_line_args.insert(command_line_args.begin(), "-e");
-        command_line_args.insert(command_line_args.begin(), "osascript");
-      } else if (verb == "print") {
-        if (file_name == "") return 0;
-        command_line_args.insert(command_line_args.begin(), file_name);
-        command_line_args.insert(command_line_args.begin(), "lpr");
-      } else if (verb == "" || verb == "open" || verb == "explore" || verb == "edit" || verb == "runas" || verb == "runasuser" || verb == "print") {
-        if (verb == "") command_line_args = split_arguments(arguments);
-        if ((verb == "open" || verb == "runas" || verb == "runasuser") && file_name == "") return 0;
-        if (verb == "explore" && (file_name == "" || !std::filesystem::is_directory(file_name))) return 0;
-        if (verb == "edit" && (file_name == "" || !std::filesystem::is_regular_file(file_name) || (std::filesystem::status(file_name).permissions() & std::filesystem::perms::owner_write) != std::filesystem::perms::owner_write)) return 0;
-        if ((verb == "runas" || verb == "runasuser")  && (file_name == "" || (std::filesystem::status(file_name).permissions() & std::filesystem::perms::owner_exec) != std::filesystem::perms::owner_exec)) return 0;
-        command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name, working_directory));
-        command_line_args.insert(command_line_args.begin(), shell_execute_command());
-        if (command_line_args.size() > 2) command_line_args.insert(command_line_args.begin() + 2, "--args");
-        command_line_args.insert(command_line_args.begin() + 2, "--wait-apps");
-
-      } else {
-        command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name, working_directory));
-        command_line_args.insert(command_line_args.begin(), verb);
-        if (command_line_args.size() > 2 && command_line_args[0] == shell_execute_command()) command_line_args.insert(command_line_args.begin() + 2, "--args");
-        if (command_line_args[0] == shell_execute_command()) command_line_args.insert(command_line_args.begin() + 2, "--wait-apps");
-      }
-    } else {
-      command_line_args = split_arguments(arguments);
-      if (working_directory != "") std::filesystem::current_path(working_directory.c_str());
-      command_line_args.insert(command_line_args.begin(), get_full_file_name_with_extension(&macos::strings::split, file_name));
-    }
     auto execvp_args = std::vector<char*>(command_line_args.size() + 1);
     for (size_t index = 0; index < command_line_args.size(); ++index)
       execvp_args[index] = command_line_args[index].data();
