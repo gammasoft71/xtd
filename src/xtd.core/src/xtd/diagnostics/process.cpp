@@ -328,28 +328,15 @@ auto process::start(const string& file_name, const string& arguments) -> process
   return start(process_start_info {file_name, arguments});
 }
 
-auto process::wait_for_exit() -> process& {
-  if (!data_->handle.has_value()) throw_helper::throws(exception_case::invalid_operation);
-  debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, wait...]", data_->handle));
-  if (data_->thread.joinable()) data_->thread.join();
-  close();
-  debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, exit_code={}, ...exit]", data_->handle, data_->exit_code));
-  if (data_->exception_pointer) {
-    if (data_->start_info.use_shell_execute() && data_->start_info.error_dialog())  message_box_message_(data_->start_info.file_name());
-    auto exception_pointer = data_->exception_pointer;
-    data_->exception_pointer = nullptr;
-    rethrow_exception(exception_pointer);
-  }
-  
-  return *this;
+auto process::wait_for_exit() -> void {
+  wait_for_exit(timeout::infinite);
 }
 
-auto process::wait_for_exit(int32 milliseconds) -> process& {
-  /// @todo create a timeout...
-  /// @see https://stackoverflow.com/questions/9948420/timeout-for-thread-join
+auto process::wait_for_exit(int32 milliseconds) -> bool {
   if (!data_->handle.has_value()) throw_helper::throws(exception_case::invalid_operation);
   debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, wait...]", data_->handle));
-  if (data_->thread.joinable()) data_->thread.join();
+  if (data_->thread.joinable())
+    if (!data_->thread.join(milliseconds)) return false;
   close();
   debug::write_line_if(show_debug_process().enabled(), string::format("process::wait_for_exit [handle={}, exit_code={}, ...exit]", data_->handle, data_->exit_code));
   if (data_->exception_pointer) {
@@ -359,7 +346,11 @@ auto process::wait_for_exit(int32 milliseconds) -> process& {
     rethrow_exception(exception_pointer);
   }
   
-  return *this;
+  return true;
+}
+
+auto process::wait_for_exit(const time_span& timeout) -> bool {
+  return wait_for_exit(as<int32>(timeout.total_milliseconds()));
 }
 
 auto process::on_exited() -> void {
