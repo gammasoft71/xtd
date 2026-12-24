@@ -154,12 +154,15 @@ namespace xtdc_command {
       else generate_project(release, verbose);
       if (last_exit_code() != EXIT_SUCCESS) return operation_status::clean_error;
       change_current_directory current_directory {xtd::environment::os_version().is_unix_platform() && !xtd::environment::os_version().is_macos_platform() ? xtd::io::path::combine(build_path(), release ? "Release" : "Debug") : build_path()};
+      auto output = xtd::string {};
       if (xtd::environment::os_version().is_windows_platform())
-        launch_process("cmake", xtd::string::format("--build {} --parallel {} --config {}{}{}", build_path(), xtd::environment::processor_count(), (release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : ""), false, verbose);
+        output = launch_process("cmake", xtd::string::format("--build {} --parallel {} --config {}{}{}", build_path(), xtd::environment::processor_count(), (release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : ""), false, verbose);
       else if (xtd::environment::os_version().is_macos_platform())
-        launch_process("cmake", xtd::string::format("--build {} --parallel {} --config {}{}{}", build_path(), xtd::environment::processor_count(), (release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : ""), false, verbose);
+        output = launch_process("cmake", xtd::string::format("--build {} --parallel {} --config {}{}{}", build_path(), xtd::environment::processor_count(), (release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : ""), false, verbose);
       else
-        launch_process("cmake", xtd::string::format("--build {}{}{}", xtd::io::path::combine(build_path(), release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : "", xtd::string::format(" -- -j {}", xtd::environment::processor_count())), false, verbose);
+        output = launch_process("cmake", xtd::string::format("--build {}{}{}", xtd::io::path::combine(build_path(), release ? "Release" : "Debug"), xtd::string::is_empty(target) ? "" : xtd::string::format(" --target {}", target), clean_first ? xtd::string::format(" --clean-first {}", target) : "", xtd::string::format(" -- -j {}", xtd::environment::processor_count())), false, verbose);
+      
+      if (!verbose && output != ""  && last_exit_code() != EXIT_SUCCESS) xtd::console::write_line(output);
       return last_exit_code() == EXIT_SUCCESS ? operation_status::success : operation_status::error;
     }
 
@@ -649,15 +652,16 @@ namespace xtdc_command {
       return true;
     }
     
-    auto launch_process(const xtd::string& file_name) const -> void {launch_process(file_name, false);}
-    auto launch_process(const xtd::string& file_name, bool shell_execute) const -> void {launch_process(file_name, shell_execute, false);}
-    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose) const -> void {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose);}
-    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose, bool no_wait) const -> void {launch_process(file_name, xtd::string::empty_string, shell_execute, verbose, no_wait);}
-    auto launch_process(const xtd::string& file_name, const xtd::string& arguments) const -> void {launch_process(file_name, arguments, false);}
-    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute) const -> void {launch_process(file_name, arguments, shell_execute, false);}
-    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose) const -> void {launch_process(file_name, arguments, shell_execute, verbose, false);}
-    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose, bool no_wait) const -> void {
-      xtd::diagnostics::process process;
+    auto launch_process(const xtd::string& file_name) const -> xtd::string {return launch_process(file_name, false);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute) const -> xtd::string {return launch_process(file_name, shell_execute, false);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose) const -> xtd::string {return launch_process(file_name, xtd::string::empty_string, shell_execute, verbose);}
+    auto launch_process(const xtd::string& file_name, bool shell_execute, bool verbose, bool no_wait) const -> xtd::string {return launch_process(file_name, xtd::string::empty_string, shell_execute, verbose, no_wait);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments) const -> xtd::string {return launch_process(file_name, arguments, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute) const -> xtd::string {return launch_process(file_name, arguments, shell_execute, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose) const -> xtd::string {return launch_process(file_name, arguments, shell_execute, verbose, false);}
+    auto launch_process(const xtd::string& file_name, const xtd::string& arguments, bool shell_execute, bool verbose, bool no_wait) const -> xtd::string {
+      auto process = xtd::diagnostics::process {};
+      auto output = xtd::string {};
       process.start_info({file_name, arguments});
       process.start_info().use_shell_execute(shell_execute);
       process.start_info().redirect_standard_output(!shell_execute && !verbose);
@@ -665,9 +669,14 @@ namespace xtdc_command {
       if (!process.start())
         last_exit_code_ = EXIT_FAILURE;
       else if (!no_wait) {
+        if (!shell_execute && !verbose)
+          output = stream_reader {process.standard_output()}.read_to_end();
+        if (!shell_execute && !verbose)
+          [[maybe_unused]] auto _ = stream_reader {process.standard_error()}.read_to_end();
         process.wait_for_exit();
         last_exit_code_ = process.exit_code();
       }
+      return output;
     }
     
     auto set_cmake_syntax_highlighting_to_xcode(bool release, bool verbose = false) const -> void {
