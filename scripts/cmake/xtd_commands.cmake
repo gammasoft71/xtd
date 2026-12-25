@@ -2297,6 +2297,20 @@ else ()
   set(CMAKE_CONFIGURATION_TYPES "Debug;Release;MinSizeRel;RelWithDebInfo" CACHE STRING "" FORCE)
 endif ()
 
+# Application appearance
+choice_options(XTD_APPLICATION_APPEARANCE "Choose application appearance (default is system expect on Widows is light)" default light system dark)
+if (WINDOWS AND "${XTD_APPLICATION_APPEARANCE}" STREQUAL "default")
+  add_definitions(-D__XTD_APPLICATION_APPEARANCE__=xtd::forms::application_appearance::light)
+elseif ("${XTD_APPLICATION_APPEARANCE}" STREQUAL "default")
+  add_definitions(-D__XTD_APPLICATION_APPEARANCE__=xtd::forms::application_appearance::system)
+elseif ("${XTD_APPLICATION_APPEARANCE}" STREQUAL "system")
+  add_definitions(-D__XTD_APPLICATION_APPEARANCE__=xtd::forms::application_appearance::system)
+elseif ("${XTD_APPLICATION_APPEARANCE}" STREQUAL "dark")
+  add_definitions(-D__XTD_APPLICATION_APPEARANCE__=xtd::forms::application_appearance::dark)
+elseif ("${XTD_APPLICATION_APPEARANCE}" STREQUAL "light")
+  add_definitions(-D__XTD_APPLICATION_APPEARANCE__=xtd::forms::application_appearance::light)
+endif ()
+
 # Enumeration introspection
 # brief The following option activate the enum introspection.
 if (NOT XTD_USE_ENUMERATION_INTROSPECTION)

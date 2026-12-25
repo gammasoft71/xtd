@@ -518,7 +518,7 @@ namespace xtd {
       static auto wm_app_idle(message& message) -> void;
       static auto wm_quit(message& message) -> void;
       
-      static xtd::forms::application_appearance application_appearance_;
+      static inline xtd::forms::application_appearance application_appearance_ = application_appearance::system;
       static bool button_images_;
       static xtd::forms::application_context internal_context_;
       static xtd::forms::application_context* context_;
@@ -531,5 +531,17 @@ namespace xtd {
       static bool use_wait_cursor_;
       static bool visual_styles_;
     };
+    
+    /// @code
+    inline struct ___init_application_appearance___ {
+      ___init_application_appearance___() {
+#if defined(__XTD_APPLICATION_APPEARANCE__)
+        application::application_appearance(__XTD_APPLICATION_APPEARANCE__);
+#else
+        application::application_appearance(xtd::forms::application_appearance::system);
+#endif
+      }
+    } ___init_application_appearance_value___;
+    /// @endcode
   }
 }

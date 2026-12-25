@@ -103,7 +103,6 @@ namespace {
   }
 }
 
-application_appearance application::application_appearance_ = application_appearance::system;
 bool application::button_images_ = true;
 xtd::forms::application_context application::internal_context_;
 xtd::forms::application_context* application::context_ = &application::internal_context_;
