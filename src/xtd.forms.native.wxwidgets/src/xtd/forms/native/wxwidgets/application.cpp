@@ -132,7 +132,7 @@ void application::enable_button_images(bool value) {
 void application::enable_dark_mode(bool value) {
   initialize(); // Must be first
   #if wxVERSION_NUMBER >= 3300
-  wxTheApp->SetAppearance(value ? wxApp::Appearance::Dark : wxApp::Appearance::System);
+  //wxTheApp->SetAppearance(value ? wxApp::Appearance::Dark : wxApp::Appearance::System);
   #endif
 
   #if defined(__WXMSW__)
@@ -151,7 +151,7 @@ void application::enable_font_size_correction(bool value) {
 void application::enable_light_mode(bool value) {
   initialize(); // Must be first
   #if wxVERSION_NUMBER >= 3300
-  wxTheApp->SetAppearance(value ? wxApp::Appearance::Light : wxApp::Appearance::System);
+  //wxTheApp->SetAppearance(value ? wxApp::Appearance::Light : wxApp::Appearance::System);
   #endif
   
   #if defined(__WXMSW__)
