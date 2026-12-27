@@ -60,7 +60,7 @@ namespace xtdc_command {
         "",
         "## Specifies a copyright notice for the assembly manifest. Corresponds to AssemblyCopyrightAttribute.",
         "## Param : The copyright to set.",
-        xtd::string::format("assembly_copyright(\"Copyright © YourCompanyName {}\")", xtd::date_time::now().year()),
+        xtd::string::format("assembly_copyright(\"Copyright © <YourCompanyName> {}\")", xtd::date_time::now().year()),
         "",
         "## Specifies a trademark for the assembly manifest. Corresponds to AssemblyTrademarkAttribute.",
         "## Param : The trademark to set.",
