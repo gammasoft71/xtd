@@ -328,7 +328,7 @@ namespace std {
   
   template <size_t index, size_t count>
   struct tuple_element<index, xtd::expressions::arguments<count>> {
-    using type = argument<index + 1>;
+    using type = xtd::expressions::argument<index + 1>;
   };
 }
 
