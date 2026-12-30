@@ -152,7 +152,7 @@ namespace xtd::threading::tests {
     }
     
     auto test_method_(join_all) {
-      auto_reset_event started;
+      auto started = auto_reset_event {};
       auto completed = false;
       thread_pool::queue_user_work_item([&] {
         started.set();
@@ -165,8 +165,8 @@ namespace xtd::threading::tests {
     }
     
     auto test_method_(join_all_with_timeout_milliseconds) {
-      auto_reset_event started;
-      auto done_event = manual_reset_event {false};
+      auto started = auto_reset_event {};
+      auto done_event = auto_reset_event {};
       thread_pool::queue_user_work_item([&] {
         started.set();
         done_event.wait_one(200);
@@ -180,11 +180,14 @@ namespace xtd::threading::tests {
     }
     
     auto test_method_(join_all_with_timeout_time_span) {
-      auto done_event = manual_reset_event {false};
+      auto started = auto_reset_event {};
+      auto done_event = auto_reset_event {};
       thread_pool::queue_user_work_item([&] {
+        started.set();
         done_event.wait_one(200);
       });
       
+      started.wait_one();
       assert::is_false(thread_pool::join_all(time_span::from_milliseconds(10)));
       
       done_event.set();
