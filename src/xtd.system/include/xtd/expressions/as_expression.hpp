@@ -6,7 +6,7 @@
 #include "value.hpp"
 #include "expression.hpp"
 #include "expression_operand.hpp"
-#include "../usize.hpp"
+#include <xtd/usize>
 #include <type_traits>
 
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.

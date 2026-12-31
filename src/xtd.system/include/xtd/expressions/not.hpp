@@ -6,7 +6,7 @@
 #include "expression_operand.hpp"
 #include "expression_stream.hpp"
 #include "unary_expression.hpp"
-#include "../numeric.hpp"
+#include <xtd/numeric>
 #include <utility>
 
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.

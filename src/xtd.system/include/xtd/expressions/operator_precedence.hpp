@@ -2,7 +2,7 @@
 /// @brief Contains xtd::expressions::operator_precedence enum class.
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
-//#include "../enum.hpp"
+#include <xtd/enum>
 
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.
 namespace xtd {
@@ -117,45 +117,45 @@ namespace xtd {
       /// @brief Represnets the logical or operator precedence (`a || b`).
       logical_or = 15,
       /// @brief Represnets the ternary operator precedence (`a ? a : c`).
-      ternary = 15,
+      ternary = 16,
       /// @brief Represnets the throws operator precedence (`throw`).
-      throws = 15,
+      throws = 16,
       /// @brief Represnets the yield operator precedence (`co_yield`).
-      yield = 15,
+      yield = 16,
       /// @brief Represnets the assignment operator precedence (`a = b`).
-      assignment = 15,
+      assignment = 16,
       /// @brief Represnets the compound assignment operator precedence (`a += b` `a += b` `a -= b` `a *= b` `a /= b` `a %= b` `a <<= b` `a >>= b` `a &= b` `a ^= b` `a |= b`).
-      compound_assignment = 16,
+      compound_assignment = 17,
       /// @brief Represnets the compound sum assignment operator precedence (`a += b`).
-      compound_sum_assignment = 16,
+      compound_sum_assignment = 17,
       /// @brief Represnets the compound difference assignment operator precedence (`a -= b`).
-      compound_difference_assignment = 16,
+      compound_difference_assignment = 17,
       /// @brief Represnets the compound product assignment operator precedence (`a *= b`).
-      compound_product_assignment = 16,
+      compound_product_assignment = 17,
       /// @brief Represnets the compound quotient assignment operator precedence (`a /= b`).
-      compound_quotient_assignment = 16,
+      compound_quotient_assignment = 17,
       /// @brief Represnets the compound modulo assignment operator precedence (`a %= b`).
-      compound_modulo_assignment = 16,
+      compound_modulo_assignment = 17,
       /// @brief Represnets the compound bitwise left assignment operator precedence (`a <<= b`).
-      compound_bitwise_left_assignment = 16,
+      compound_bitwise_left_assignment = 17,
       /// @brief Represnets the compound bitwise right assignment operator precedence (`a >>= b`).
-      compound_bitwise_right_assignment = 16,
+      compound_bitwise_right_assignment = 17,
       /// @brief Represnets the compound bitwise and assignment operator precedence (`a &= b`).
-      compound_bitwise_and_assignment = 16,
+      compound_bitwise_and_assignment = 17,
       /// @brief Represnets the compound bitwise xor assignment operator precedence (`a ^= b`).
-      compound_bitwise_xor_assignment = 16,
+      compound_bitwise_xor_assignment = 17,
       /// @brief Represnets the compound bitwise or assignment (`a |= b`) operator precedence ().
-      compound_bitwise_or_assignment = 16,
+      compound_bitwise_or_assignment = 17,
       /// @brief Represnets the coma operator precedence (`a, b`).
-      comma = 17,
+      comma = 18,
       /// @brief Represnets the lowest operator precedence.
-      lowest = 18,
+      lowest = 19,
     };
   }
 }
 
 /// @cond
-//template<> struct xtd::enum_register<xtd::expressions::operator_precedence> {
-//  static auto values() noexcept {return xtd::enum_collection<xtd::expressions::operator_precedence> {{xtd::expressions::operator_precedence::lowest, "lowest"}, {xtd::expressions::operator_precedence::equality, "equality"}, {xtd::expressions::operator_precedence::additive, "additive"}, {xtd::expressions::operator_precedence::multiplicative, "multiplicative"}, {xtd::expressions::operator_precedence::primary, "primary"}};}
-//};
+template<> struct xtd::enum_register<xtd::expressions::operator_precedence> {
+  static auto values() noexcept {return xtd::enum_collection<xtd::expressions::operator_precedence> {{xtd::expressions::operator_precedence::highest, "highest"}, {xtd::expressions::operator_precedence::scope_resolution, "scope_resolution"}, {xtd::expressions::operator_precedence::function_call, "function_call"}, {xtd::expressions::operator_precedence::address_of, "address_of"}, {xtd::expressions::operator_precedence::pointer_to_member, "pointer_to_member"}, {xtd::expressions::operator_precedence::multiplication, "multiplication"}, {xtd::expressions::operator_precedence::addition, "addition"}, {xtd::expressions::operator_precedence::bitwise_left, "bitwise_left"}, {xtd::expressions::operator_precedence::three_way_comparison, "three_way_comparison"}, {xtd::expressions::operator_precedence::relational, "relational"}, {xtd::expressions::operator_precedence::equality, "equality"}, {xtd::expressions::operator_precedence::bitwise_and, "bitwise_and"}, {xtd::expressions::operator_precedence::bitwise_xor, "bitwise_xor"}, {xtd::expressions::operator_precedence::bitwise_or, "bitwise_or"}, {xtd::expressions::operator_precedence::logical_and, "logical_and"}, {xtd::expressions::operator_precedence::logical_or, "logical_or"}, {xtd::expressions::operator_precedence::ternary, "ternary"}, {xtd::expressions::operator_precedence::compound_assignment, "compound_assignment"}, {xtd::expressions::operator_precedence::comma, "comma"}, {xtd::expressions::operator_precedence::lowest, "lowest"}};}
+};
 /// @endcond

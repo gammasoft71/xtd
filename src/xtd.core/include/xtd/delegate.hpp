@@ -3,7 +3,6 @@
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
 #include "any.hpp"
-#include "expressions/expression_operand.hpp"
 #include "async_result.hpp"
 #include "iequatable.hpp"
 #include "object.hpp"
@@ -15,6 +14,10 @@
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.
 namespace xtd {
   /// @cond
+  namespace expressions {
+    struct expression;
+  }
+  
   template<typename result_t>
   class delegate;
   
@@ -91,7 +94,7 @@ namespace xtd {
     delegate& operator =(const delegate& other) {*data_ = *other.data_; return *this;}
 
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&> &&
@@ -463,21 +466,21 @@ namespace xtd {
     delegate(const object1_t& object, result_t(object2_t::*method)(args_t...)) noexcept {data_->functions.push_back(function_t(std::bind_front(method, const_cast<object1_t*>(&object))));}
 
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
     delegate(fct_t&& f) {data_->functions.push_back(function_t(std::forward<fct_t>(f)));}
 
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
     delegate(fct_t&& f) {data_->no_arguments_functions.push_back(no_arguments_function_t(std::forward<fct_t>(f)));}
 
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     delegate(expression_t&& expression) {data_->functions.push_back(function_t(std::forward<expression_t>(expression)));}
     /// @endcond
@@ -718,7 +721,7 @@ namespace xtd {
     
     /// @cond
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
@@ -730,7 +733,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
@@ -742,7 +745,7 @@ namespace xtd {
     }
     
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     auto operator =(expression_t&& expression) noexcept -> delegate& {
       data_->no_arguments_functions.clear();
@@ -771,7 +774,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
@@ -782,7 +785,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
@@ -793,7 +796,7 @@ namespace xtd {
     }
     
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     [[nodiscard]] auto operator +(expression_t&& expression) noexcept -> delegate {
       delegate result = *this;
@@ -823,7 +826,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
@@ -833,7 +836,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
@@ -843,7 +846,7 @@ namespace xtd {
     }
     
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     auto operator +=(expression_t&& expression) noexcept -> delegate& {
       *this += delegate(expression);
@@ -863,7 +866,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
@@ -874,7 +877,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
@@ -885,7 +888,7 @@ namespace xtd {
     }
     
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     [[nodiscard]] auto operator -(expression_t&& expression) noexcept -> delegate {
       delegate result = *this;
@@ -919,7 +922,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&, arguments_t...>
@@ -930,7 +933,7 @@ namespace xtd {
     }
     
     template<typename fct_t>
-    requires (!xtd::expressions::expression_operand<fct_t>) &&
+    requires (!std::is_base_of_v<xtd::expressions::expression, std::decay_t<fct_t>>) &&
     (!std::same_as<std::decay_t<fct_t>, delegate>) &&
     (!std::same_as<std::decay_t<fct_t>, function_t>) &&
     std::invocable<fct_t&>
@@ -941,7 +944,7 @@ namespace xtd {
     }
     
     template<typename expression_t>
-    requires xtd::expressions::expression_operand<expression_t> &&
+    requires std::is_base_of_v<xtd::expressions::expression, std::decay_t<expression_t>> &&
     requires (expression_t e, arguments_t... args) { { e(args...) } -> std::convertible_to<result_t>;}
     auto operator -=(expression_t&& expression) noexcept -> delegate& {
       auto iterator = std::find_if(data_->functions.rbegin(), data_->functions.rend(), [&](const auto& item) {return are_equals(item, function_t {expression});});

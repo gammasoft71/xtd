@@ -3,7 +3,7 @@
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
 #include "operator_precedence.hpp"
-#include "../type_of.hpp"
+#include <xtd/type_of>
 #include <concepts>
 #include <ostream>
 #include <type_traits>
