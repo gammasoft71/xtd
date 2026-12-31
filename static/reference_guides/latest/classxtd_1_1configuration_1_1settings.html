@@ -185,7 +185,7 @@ The company_name is defined by the <a class="el" href="classxtd_1_1reflection_1_
 <div class="line">  </div>
 <div class="line">  application::run(main_form);</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__keywords_html_gac0b0b1a17f583a897eb6b424f2475363"><div class="ttname"><a href="group__keywords.html#gac0b0b1a17f583a897eb6b424f2475363">delegate_</a></div><div class="ttdeci">#define delegate_</div><div class="ttdoc">The declaration of a delegate type is similar to a method signature. It has a return value and any nu...</div><div class="ttdef"><b>Definition</b> delegate.hpp:1018</div></div>
+<div class="ttc" id="agroup__keywords_html_gac0b0b1a17f583a897eb6b424f2475363"><div class="ttname"><a href="group__keywords.html#gac0b0b1a17f583a897eb6b424f2475363">delegate_</a></div><div class="ttdeci">#define delegate_</div><div class="ttdoc">The declaration of a delegate type is similar to a method signature. It has a return value and any nu...</div><div class="ttdef"><b>Definition</b> delegate.hpp:1021</div></div>
 <div class="ttc" id="agroup__xtd__forms_html_gga475781e3c7baa300a81ab16d22b16962ad5189de027922f81005951e6efe0efd5"><div class="ttname"><a href="group__xtd__forms.html#gga475781e3c7baa300a81ab16d22b16962ad5189de027922f81005951e6efe0efd5">xtd::forms::bounds_specified::location</a></div><div class="ttdeci">@ location</div><div class="ttdoc">Specifies that both the x and y coordinates of the control are defined.</div><div class="ttdef"><b>Definition</b> bounds_specified.hpp:30</div></div>
 <div class="ttc" id="anamespacextd_1_1text_html"><div class="ttname"><a href="namespacextd_1_1text.html">xtd::text</a></div><div class="ttdoc">Contains classes that represent ASCII and Unicode character encodings; abstract base classes for conv...</div><div class="ttdef"><b>Definition</b> basic_string_builder.hpp:14</div></div>
 <div class="ttc" id="anamespacextd_html_ad1e549152bf4d9f98e51b0ea225af532"><div class="ttname"><a href="namespacextd.html#ad1e549152bf4d9f98e51b0ea225af532">xtd::size</a></div><div class="ttdeci">constexpr auto size() const noexcept -&gt; size_type</div><div class="ttdoc">Returns the number of elements.</div><div class="ttdef"><b>Definition</b> read_only_span.hpp:213</div></div>
@@ -241,7 +241,7 @@ The company_name is defined by the <a class="el" href="classxtd_1_1reflection_1_
 <div class="line">    <span class="comment">// @brief Sets the back_color user setting property.</span></div>
 <div class="line">    <span class="comment">// @param value A xtd::drawing::color value.</span></div>
 <div class="line">    <span class="keyword">auto</span> back_color(xtd::drawing::color value) <span class="keyword">noexcept</span> -&gt; <a class="code hl_typedef" href="namespacextd_1_1forms.html#ac06201a86ccd9b6eb29508530f211dc0">settings</a>&amp; {</div>
-<div class="line">      back_color_ = <a class="code hl_enumvalue" href="group__expressions.html#gga418395dc9383e37eb269a52b25b74683a2063c1608d6e0baf80249c42e2be5804">value</a>;</div>
+<div class="line">      back_color_ = value;</div>
 <div class="line">      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
 <div class="line">    }</div>
 <div class="line"> </div>
@@ -251,7 +251,7 @@ The company_name is defined by the <a class="el" href="classxtd_1_1reflection_1_
 <div class="line">    <span class="comment">// @brief Sets the location user setting property.</span></div>
 <div class="line">    <span class="comment">// @param value A xtd::drawing::point value.</span></div>
 <div class="line">    <span class="keyword">auto</span> <a class="code hl_enumvalue" href="group__xtd__forms.html#gga475781e3c7baa300a81ab16d22b16962ad5189de027922f81005951e6efe0efd5">location</a>(<a class="code hl_enumvalue" href="group__xtd__drawing.html#gga35e450ae5d06c5a8ef29e54c607add86a78ee54aa8f813885fe2fe20d232518b9">xtd::drawing::point</a> value) <span class="keyword">noexcept</span> -&gt; <a class="code hl_typedef" href="namespacextd_1_1forms.html#ac06201a86ccd9b6eb29508530f211dc0">settings</a>&amp; {</div>
-<div class="line">      location_ = <a class="code hl_enumvalue" href="group__expressions.html#gga418395dc9383e37eb269a52b25b74683a2063c1608d6e0baf80249c42e2be5804">value</a>;</div>
+<div class="line">      location_ = value;</div>
 <div class="line">      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
 <div class="line">    }</div>
 <div class="line"> </div>
@@ -261,7 +261,7 @@ The company_name is defined by the <a class="el" href="classxtd_1_1reflection_1_
 <div class="line">    <span class="comment">// @brief Sets the size user setting property.</span></div>
 <div class="line">    <span class="comment">// @param value A xtd::drawing::size value.</span></div>
 <div class="line">    <span class="keyword">auto</span> <a class="code hl_function" href="namespacextd.html#ad1e549152bf4d9f98e51b0ea225af532">size</a>(xtd::drawing::size value) <span class="keyword">noexcept</span> -&gt; <a class="code hl_typedef" href="namespacextd_1_1forms.html#ac06201a86ccd9b6eb29508530f211dc0">settings</a>&amp; {</div>
-<div class="line">      size_ = <a class="code hl_enumvalue" href="group__expressions.html#gga418395dc9383e37eb269a52b25b74683a2063c1608d6e0baf80249c42e2be5804">value</a>;</div>
+<div class="line">      size_ = value;</div>
 <div class="line">      <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
 <div class="line">    }</div>
 <div class="line"> </div>
@@ -325,7 +325,6 @@ The company_name is defined by the <a class="el" href="classxtd_1_1reflection_1_
 <div class="ttc" id="aclassxtd_1_1drawing_1_1system__colors_html_a19913b9a375f390de6bf528c50638e01"><div class="ttname"><a href="classxtd_1_1drawing_1_1system__colors.html#a19913b9a375f390de6bf528c50638e01">xtd::drawing::system_colors::control</a></div><div class="ttdeci">static auto control() -&gt; xtd::drawing::color</div><div class="ttdoc">Gets a xtd::drawing::color structure that is the face color of a 3-D element.</div></div>
 <div class="ttc" id="aclassxtd_1_1object_html"><div class="ttname"><a href="classxtd_1_1object.html">xtd::object</a></div><div class="ttdoc">Supports all classes in the xtd class hierarchy and provides low-level services to derived classes....</div><div class="ttdef"><b>Definition</b> object.hpp:40</div></div>
 <div class="ttc" id="adebugger_8hpp_html_ae9368ce0234da295a667ff8303ae02b3"><div class="ttname"><a href="debugger_8hpp.html#ae9368ce0234da295a667ff8303ae02b3">auto</a></div><div class="ttdeci">auto() -&gt; void</div><div class="ttdoc">Signals a breakpoint to an attached debugger.</div><div class="ttdef"><b>Definition</b> debugger.hpp:75</div></div>
-<div class="ttc" id="agroup__expressions_html_gga418395dc9383e37eb269a52b25b74683a2063c1608d6e0baf80249c42e2be5804"><div class="ttname"><a href="group__expressions.html#gga418395dc9383e37eb269a52b25b74683a2063c1608d6e0baf80249c42e2be5804">xtd::expressions::operator_precedence::value</a></div><div class="ttdeci">@ value</div><div class="ttdoc">Represnets the constant operator precedence (42).</div><div class="ttdef"><b>Definition</b> operator_precedence.hpp:30</div></div>
 <div class="ttc" id="agroup__xtd__drawing_html_gga35e450ae5d06c5a8ef29e54c607add86a78ee54aa8f813885fe2fe20d232518b9"><div class="ttname"><a href="group__xtd__drawing.html#gga35e450ae5d06c5a8ef29e54c607add86a78ee54aa8f813885fe2fe20d232518b9">xtd::drawing::graphics_unit::point</a></div><div class="ttdeci">@ point</div><div class="ttdoc">Specifies a printer&#39;s point (1/72 inch) as the unit of measure.</div><div class="ttdef"><b>Definition</b> graphics_unit.hpp:25</div></div>
 <div class="ttc" id="agroup__xtd__forms_html_gga57070ef804d401fead746fcd411d02cca1cb251ec0d568de6a929b520c4aed8d1"><div class="ttname"><a href="group__xtd__forms.html#gga57070ef804d401fead746fcd411d02cca1cb251ec0d568de6a929b520c4aed8d1">xtd::forms::status_bar_panel_style::text</a></div><div class="ttdeci">@ text</div><div class="ttdoc">The xtd::forms::status_bar_panel displays text in the standard font.</div><div class="ttdef"><b>Definition</b> status_bar_panel_style.hpp:25</div></div>
 <div class="ttc" id="anamespacextd_1_1forms_html_ac06201a86ccd9b6eb29508530f211dc0"><div class="ttname"><a href="namespacextd_1_1forms.html#ac06201a86ccd9b6eb29508530f211dc0">xtd::forms::settings</a></div><div class="ttdeci">xtd::configuration::settings settings</div><div class="ttdoc">Represent settings associate to the application.</div></div>
