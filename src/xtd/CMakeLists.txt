@@ -18,6 +18,7 @@ if (NOT (${XTD_OPERATING_SYSTEM_NAME} STREQUAL "Android" OR ${XTD_OPERATING_SYST
     "add_references(xtd.core)\n"
     "add_references(xtd.drawing)\n"
     "add_references(xtd.forms)\n"
+    "add_references(xtd.system)\n"
     "add_references(xtd.tunit)\n"
   )
 else ()
@@ -27,6 +28,7 @@ else ()
     "# Changes to this file may cause incorrect behavior and will be lost if the file is regenerated.\n"
     "#\n"
     "add_references(xtd.core)\n"
+    "add_references(xtd.system)\n"
     "add_references(xtd.tunit)\n"
   )
 endif ()  
@@ -46,6 +48,7 @@ if (NOT (${XTD_OPERATING_SYSTEM_NAME} STREQUAL "Android" OR ${XTD_OPERATING_SYST
     "#include \"xtd/xtd.core\"\n"
     "#include \"xtd/xtd.drawing\"\n"
     "#include \"xtd/xtd.forms\"\n"
+    "#include \"xtd/xtd.system\"\n"
     "#include \"xtd/xtd.tunit\"\n"
   )
 else ()
@@ -59,6 +62,7 @@ else ()
     "/// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.\n"
     "#pragma once\n"
     "#include \"xtd/xtd.core\"\n"
+    "#include \"xtd/xtd.system\"\n"
     "#include \"xtd/xtd.tunit\"\n"
   )
 endif ()  
