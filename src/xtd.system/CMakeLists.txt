@@ -91,9 +91,13 @@ add_sources(
   "include/xtd/expressions/value_expression"
   "include/xtd/expressions/xor.hpp"
   "include/xtd/expressions/xor"
+  "include/xtd/threading/timer_callback.hpp"
+  "include/xtd/threading/timer_callback"
+  "include/xtd/threading/timer.hpp"
+  "include/xtd/threading/timer"
 )
 add_sources(
-  "src/xtd/foo.cpp"
+  "src/xtd/threading/timer.cpp"
 )
 target_type(${XTD_LIBRARY_TYPE})
 

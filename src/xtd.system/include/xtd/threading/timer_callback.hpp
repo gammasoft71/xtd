@@ -2,8 +2,8 @@
 /// @brief Contains xtd::threading::timer_callback exception.
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
-#include "../action.hpp"
-#include <any>
+#include <xtd/action>
+#include <xtd/any_object>
 
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.
 namespace xtd {

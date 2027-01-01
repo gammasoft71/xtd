@@ -3,10 +3,10 @@
 /// @copyright Copyright (c) 2026 Gammasoft. All rights reserved.
 #pragma once
 #include "timer_callback.hpp"
-#include "../core_export.hpp"
-#include "../object.hpp"
-#include "../time_span.hpp"
-#include "../types.hpp"
+#include <xtd/core_export>
+#include <xtd/object>
+#include <xtd/time_span>
+#include <xtd/types>
 
 /// @brief The xtd namespace contains all fundamental classes to access Hardware, Os, System, and more.
 namespace xtd {

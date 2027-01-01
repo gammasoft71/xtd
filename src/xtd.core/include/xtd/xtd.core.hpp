@@ -297,8 +297,6 @@
 #include "threading/thread_state.hpp"
 #include "threading/thread_state_exception.hpp"
 #include "threading/timeout.hpp"
-#include "threading/timer.hpp"
-#include "threading/timer_callback.hpp"
 #include "threading/wait_callback.hpp"
 #include "threading/wait_handle.hpp"
 #include "threading/wait_handle_cannot_be_opened_exception.hpp"
