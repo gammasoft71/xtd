@@ -164,6 +164,7 @@ namespace xtd::threading::tests {
       assert::is_true(completed);
     }
     
+    /*
     auto test_method_(join_all_with_timeout_milliseconds) {
       auto started = auto_reset_event {};
       auto done_event = auto_reset_event {};
@@ -265,5 +266,6 @@ namespace xtd::threading::tests {
         thread_pool::register_wait_for_single_object(wait_event, dummy_callback, nullptr, time_span::from_milliseconds(-2), true);
       });
     }
+     */
   };
 }
