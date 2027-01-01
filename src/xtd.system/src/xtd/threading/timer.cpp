@@ -32,6 +32,9 @@ struct timer::data {
     }};
 };
 
+timer::timer() {
+}
+
 timer::timer(const timer_callback& callback) : timer(callback, object {}, -1, -1) {
 }
 
