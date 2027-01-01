@@ -29,6 +29,13 @@ if (NOT (${XTD_OPERATING_SYSTEM_NAME} STREQUAL "Android" OR ${XTD_OPERATING_SYST
   endif ()
 endif ()
 
+if (XTD_BUILD_TESTS_XTD_SYSTEM)
+  add_projects(
+    xtd.system.manual_tests
+    xtd.system.unit_tests
+  )
+endif ()
+
 if (XTD_BUILD_TESTS_XTD_TUNIT)
   add_projects(
     xtd.tunit.manual_tests

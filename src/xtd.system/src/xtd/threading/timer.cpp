@@ -1,5 +1,6 @@
 #include "../../../include/xtd/threading/timer.hpp"
 #include <xtd/threading/auto_reset_event>
+#include <xtd/threading/interlocked>
 #include <xtd/threading/thread_pool>
 #include <xtd/argument_out_of_range_exception>
 #include <xtd/invalid_operation_exception>
@@ -10,7 +11,7 @@ using namespace xtd::threading;
 
 struct timer::data {
   timer_callback callback;
-  bool closed{false};
+  bool closed {false};
   int32 due_time{-1};
   auto_reset_event event {true};
   auto_reset_event sleep {false};
@@ -20,7 +21,7 @@ struct timer::data {
   wait_callback timer_proc = wait_callback {[self = this] {
       while (!self->closed) {
         if (self->restart_requested) {
-          self->restart_requested = false;
+          interlocked::exchange(self->restart_requested, false);
           self->sleep.wait_one(self->due_time);
           if (self->closed) break;
         }
@@ -53,9 +54,9 @@ timer::timer(const timer_callback& callback, uint32 due_time, uint32 period) : t
 timer::timer(const timer_callback& callback, const any_object& state, int32 due_time, int32 period) : data_(xtd::new_sptr<data>()) {
   data_->callback = callback;
   data_->state = state;
-  data_->due_time = due_time;
-  data_->period = period;
-  data_->restart_requested = true;
+  interlocked::exchange(data_->due_time, due_time);
+  interlocked::exchange(data_->period, period);
+  interlocked::exchange(data_->restart_requested, true);
   thread_pool::queue_user_work_item(data_->timer_proc);
 }
 
@@ -85,9 +86,9 @@ void timer::change(int32 due_time, int32 period) {
   if (data_->callback.is_empty()) throw_helper::throws(exception_case::invalid_operation);
   if (due_time < timeout::infinite || period < timeout::infinite) throw_helper::throws(exception_case::argument_out_of_range);
   
-  data_->due_time = due_time;
-  data_->period = period;
-  data_->restart_requested = true;
+  interlocked::exchange(data_->due_time, due_time);
+  interlocked::exchange(data_->period, period);
+  interlocked::exchange(data_->restart_requested, true);
   data_->sleep.set();
 }
 
@@ -105,7 +106,7 @@ void timer::change(uint32 due_time, uint32 period) {
 
 void timer::close() {
   if (data_->closed) return;
-  data_->closed = true;
+  interlocked::exchange(data_->closed, true);
   data_->sleep.set();
   data_->event.wait_one();
 }
