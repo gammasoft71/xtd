@@ -46,7 +46,7 @@ var searchData=
   ['time_5fzone_5fnot_5ffound_5fexception_43',['time_zone_not_found_exception',['../classxtd_1_1time__zone__not__found__exception.html',1,'xtd']]],
   ['timeout_44',['timeout',['../classxtd_1_1threading_1_1timeout.html',1,'xtd::threading']]],
   ['timeout_5fexception_45',['timeout_exception',['../classxtd_1_1timeout__exception.html',1,'xtd']]],
-  ['timer_46',['timer',['../classxtd_1_1forms_1_1timer.html',1,'xtd::forms::timer'],['../classxtd_1_1threading_1_1timer.html',1,'xtd::threading::timer'],['../classxtd_1_1timers_1_1timer.html',1,'xtd::timers::timer']]],
+  ['timer_46',['timer',['../classxtd_1_1forms_1_1timer.html',1,'xtd::forms::timer'],['../classxtd_1_1timers_1_1timer.html',1,'xtd::timers::timer']]],
   ['to_5farray_5fview_47',['to_array_view',['../classxtd_1_1ranges_1_1views_1_1to__array__view.html',1,'xtd::ranges::views']]],
   ['to_5flist_5fview_48',['to_list_view',['../classxtd_1_1ranges_1_1views_1_1to__list__view.html',1,'xtd::ranges::views']]],
   ['toggle_5fbutton_49',['toggle_button',['../classxtd_1_1forms_1_1toggle__button.html',1,'xtd::forms']]],

@@ -843,8 +843,6 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The exception that is thrown when a Thread is in an invalid ThreadState for the method call.  <a href="classxtd_1_1threading_1_1thread__state__exception.html#details">More...</a><br /></td></tr>
 <tr class="memitem:xtd_3A_3Athreading_3A_3Atimeout" id="r_xtd_3A_3Athreading_3A_3Atimeout"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classxtd_1_1threading_1_1timeout.html">xtd::threading::timeout</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Contains a constant used to specify an infinite amount of time. This class cannot be inherited.  <a href="classxtd_1_1threading_1_1timeout.html#details">More...</a><br /></td></tr>
-<tr class="memitem:xtd_3A_3Athreading_3A_3Atimer" id="r_xtd_3A_3Athreading_3A_3Atimer"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classxtd_1_1threading_1_1timer.html">xtd::threading::timer</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Provides a mechanism for executing a method on a thread pool thread at specified intervals. This class cannot be inherited.  <a href="classxtd_1_1threading_1_1timer.html#details">More...</a><br /></td></tr>
 <tr class="memitem:xtd_3A_3Athreading_3A_3Await_5Fhandle" id="r_xtd_3A_3Athreading_3A_3Await_5Fhandle"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classxtd_1_1threading_1_1wait__handle.html">xtd::threading::wait_handle</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encapsulates operating system specific objects that wait for exclusive access to shared resources.  <a href="classxtd_1_1threading_1_1wait__handle.html#details">More...</a><br /></td></tr>
 <tr class="memitem:xtd_3A_3Athreading_3A_3Await_5Fhandle_5Fcannot_5Fbe_5Fopened_5Fexception" id="r_xtd_3A_3Athreading_3A_3Await_5Fhandle_5Fcannot_5Fbe_5Fopened_5Fexception"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classxtd_1_1threading_1_1wait__handle__cannot__be__opened__exception.html">xtd::threading::wait_handle_cannot_be_opened_exception</a></td></tr>
@@ -932,8 +930,6 @@ Typedefs</h2></td></tr>
 <tr class="memitem:ga22e964c2bb3dc8503ff50274e5f7ebbe" id="r_ga22e964c2bb3dc8503ff50274e5f7ebbe"><td class="memTemplParams" colspan="2">template&lt;typename value_t&gt; </td></tr>
 <tr class="memitem:ga22e964c2bb3dc8503ff50274e5f7ebbe template"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ga22e964c2bb3dc8503ff50274e5f7ebbe">xtd::raw_type</a></td></tr>
 <tr class="memdesc:ga22e964c2bb3dc8503ff50274e5f7ebbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents a raw type alias equivalent to std::remove_cvref_t&lt;value_t&gt;.  <br /></td></tr>
-<tr class="memitem:ga293522a3ff73c41f5dd170bbcf95df9f" id="r_ga293522a3ff73c41f5dd170bbcf95df9f"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ga293522a3ff73c41f5dd170bbcf95df9f">xtd::threading::timer_callback</a></td></tr>
-<tr class="memdesc:ga293522a3ff73c41f5dd170bbcf95df9f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Represents the method that handles calls from a <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a>.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -6548,38 +6544,6 @@ template&lt;typename value_t&gt; </div>
 </div><!-- fragment --> </dd></dl>
 <dl class="section user"><dt>Namespace</dt><dd>xtd </dd></dl>
 <dl class="section user"><dt>Library</dt><dd>xtd.core </dd></dl>
-
-</div>
-</div>
-<a id="ga293522a3ff73c41f5dd170bbcf95df9f" name="ga293522a3ff73c41f5dd170bbcf95df9f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga293522a3ff73c41f5dd170bbcf95df9f">&#9670;&#160;</a></span>timer_callback</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#ga293522a3ff73c41f5dd170bbcf95df9f">xtd::threading::timer_callback</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p><code>#include &lt;<a class="el" href="timer__callback_8hpp.html">timer_callback.hpp</a>&gt;</code></p>
-
-<p>Represents the method that handles calls from a <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a>. </p>
-<div class="fragment"><div class="line"><span class="keyword">using </span><a class="code hl_typedef" href="#ga293522a3ff73c41f5dd170bbcf95df9f">timer_callback</a> = xtd::action&lt;const xtd::any_object&amp;&gt;</div>
-<div class="ttc" id="agroup__xtd__core_html_ga293522a3ff73c41f5dd170bbcf95df9f"><div class="ttname"><a href="#ga293522a3ff73c41f5dd170bbcf95df9f">xtd::threading::timer_callback</a></div><div class="ttdeci">action&lt; const xtd::any_object &amp; &gt; timer_callback</div><div class="ttdoc">Represents the method that handles calls from a xtd::threading::timer.</div><div class="ttdef"><b>Definition</b> timer_callback.hpp:28</div></div>
-</div><!-- fragment --> <dl class="section user"><dt>Header</dt><dd><div class="fragment"><div class="line"><span class="preprocessor">#include &lt;xtd/threading/timer_callback&gt;</span></div>
-</div><!-- fragment --> </dd></dl>
-<dl class="section user"><dt>Namespace</dt><dd><a class="el" href="namespacextd_1_1threading.html" title="The xtd::threading namespace provides classes and interfaces that enable multithreaded programming....">xtd::threading</a> </dd></dl>
-<dl class="section user"><dt>Library</dt><dd>xtd.core</dd></dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">state</td><td>An object containing application-specific information relevant to the method invoked by this delegate. </td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section remark"><dt>Remarks</dt><dd>Use a <a class="el" href="#ga293522a3ff73c41f5dd170bbcf95df9f" title="Represents the method that handles calls from a xtd::threading::timer.">xtd::threading::timer_callback</a> delegate to specify the method that is called by a <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a>. This method does not execute in the thread that created the timer; it executes in a separate thread pool thread that is provided by the system. The <a class="el" href="#ga293522a3ff73c41f5dd170bbcf95df9f" title="Represents the method that handles calls from a xtd::threading::timer.">xtd::threading::timer_callback</a> delegate invokes the method once after the start time elapses, and continues to invoke it once per timer interval until the <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a> is destroy, or until the <a class="el" href="classxtd_1_1threading_1_1timer.html#af9fb0eb818b01b95e7964ebfa6a0624a" title="changes the start time and the interval between method invocations for a timer, using 32-bit signed i...">xtd::threading::timer::change</a> method is called with the interval value Infinite. </dd></dl>
-<dl class="section note"><dt>Note</dt><dd>The timer delegate is specified when the timer is constructed, and cannot be changed. The start time for a <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a> is passed in the due_time parameter of the <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a> constructors, and the period is passed in the period parameter. For an example that demonstrates creating and using a <a class="el" href="#ga293522a3ff73c41f5dd170bbcf95df9f" title="Represents the method that handles calls from a xtd::threading::timer.">xtd::threading::timer_callback</a> delegate, see <a class="el" href="classxtd_1_1threading_1_1timer.html" title="Provides a mechanism for executing a method on a thread pool thread at specified intervals....">xtd::threading::timer</a>. </dd></dl>
 
 </div>
 </div>

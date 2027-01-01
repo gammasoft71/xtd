@@ -2194,10 +2194,10 @@ details[open]>summary::before {
 }
 
 html {
---datetime: 'Thu Dec 31 2026 15:56:06';
---date: 'Thu Dec 31 2026';
---time: '15:56:06';
---year: '2026';
+--datetime: 'Fri Jan 1 2027 19:18:18';
+--date: 'Fri Jan 1 2027';
+--time: '19:18:18';
+--year: '2027';
 }
 span.datetime { content: ' '; }
 span.datetime:before { content: var(--datetime); }
