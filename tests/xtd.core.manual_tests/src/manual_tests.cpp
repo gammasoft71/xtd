@@ -4,7 +4,7 @@ namespace xtd::manual_tests {
   class program {
   public:
     static auto main() {
-      println("Hello, World!");
+      console::write_line("Hello, World!");
     }
   };
 }
