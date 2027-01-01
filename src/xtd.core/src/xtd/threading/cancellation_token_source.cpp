@@ -1,15 +1,23 @@
 #include "../../../include/xtd/threading/cancellation_token_source.hpp"
 #include "../../../include/xtd/threading/manual_reset_event.hpp"
-#include "../../../include/xtd/threading/timer.hpp"
+#include "../../../include/xtd/threading/thread.hpp"
+#include "../../../include/xtd/diagnostics/stopwatch"
 #include "../../../include/xtd/as.hpp"
+#include "../../../include/xtd/math.hpp"
 
 using namespace xtd;
+using namespace xtd::diagnostics;
 using namespace xtd::threading;
 
 struct cancellation_token_source::data {
+  ~data() {
+    canceled = true;
+    if (cancel_thread.joinable()) cancel_thread.join();
+  }
   cancellation_token token;
   int32 milliseconds_delay;
-  timer cancel_timer {[]{}};
+  thread cancel_thread;
+  bool canceled = false;
 };
 
 cancellation_token_source::cancellation_token_source() : cancellation_token_source(0) {
@@ -44,5 +52,12 @@ auto cancellation_token_source::wait_handle() noexcept -> threading::wait_handle
 }
 
 auto cancellation_token_source::cancel() -> void {
-  data_->cancel_timer = timer {[token = data_->token]() mutable {token.cancel();}, data_->milliseconds_delay, timeout::infinite};
+  data_->cancel_thread = thread::start_new([delay = data_->milliseconds_delay, token = data_->token, canceled = &data_->canceled]() mutable {
+    auto duration = stopwatch::start_new();
+    auto min_delay = delay != -1 ? math::min(10, delay) : 10;
+    
+    while (*canceled == false && (delay == -1 || as<int32>(duration.elapsed_milliseconds()) < delay))
+      thread::sleep(min_delay);
+    token.cancel();
+  });
 }
