@@ -21,8 +21,8 @@ namespace xtd {
     /// #include <xtd/expressions/expression_operand>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     //template<typename left_t, typename right_t>
     //concept expression_operand =
     //expression<left_t> || expression<right_t>;

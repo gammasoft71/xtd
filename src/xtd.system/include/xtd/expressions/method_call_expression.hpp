@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::method_type struct is used by xtd::expressions::method.
     template<typename method_t, typename... args_t>
     struct method_type {
@@ -38,8 +38,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::method mzthod is used by xtd::expressions::operator ^().
     template<typename method_t, typename... args_t>
     constexpr auto method(method_t method, args_t&&... args) {
@@ -53,8 +53,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::method mzthod is used by xtd::expressions::operator ^().
     template<typename method_t, typename... args_t>
     constexpr auto method(const char* name, method_t method, args_t&&... args) {
@@ -71,8 +71,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::as_expression method is used by xtd::expressions operators.
     template<typename expression_t, typename method_t>
     struct method_call_expression : invocation_expression {
@@ -144,8 +144,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::not_equal_to_expression.
     /// ```cpp
@@ -184,8 +184,8 @@ namespace xtd {
     /// #include <xtd/expressions/method_call_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::not_equal_to_expression.
     /// ```cpp

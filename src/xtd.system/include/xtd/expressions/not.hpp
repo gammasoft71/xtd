@@ -21,8 +21,8 @@ namespace xtd {
     /// #include <xtd/expressions/not_>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::not_ struct is used by xtd::expressions::expression::not_ expression.
     template<typename value_t>
     struct not_ : unary_expression {
@@ -90,8 +90,8 @@ namespace xtd {
     /// #include <xtd/expressions/not_>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::not_.
     /// ```cpp

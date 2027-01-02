@@ -26,8 +26,8 @@ namespace xtd {
     /// #include <xtd/expressions/as_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::as_expression method is used by xtd::expressions operators.
     template<typename type_t>
     requires expression_operand<type_t>
@@ -44,8 +44,8 @@ namespace xtd {
     /// #include <xtd/expressions/as_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::as_expression method is used by xtd::expressions operators.
     template<typename type_t>
     requires (!expression_operand<type_t>)

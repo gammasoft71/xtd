@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/logical_or>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::logical_or struct is used by xtd::expressions::expression::logical_or expression.
     template<typename left_t, typename right_t>
     struct logical_or : binary_expression {
@@ -91,8 +91,8 @@ namespace xtd {
     /// #include <xtd/expressions/logical_or>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::logical_or.
     /// ```cpp

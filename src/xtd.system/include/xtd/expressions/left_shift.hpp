@@ -21,8 +21,8 @@ namespace xtd {
     /// #include <xtd/expressions/left_shift>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::left_shift struct is used by xtd::expressions::expression::left_shift expression.
     template<typename left_t, typename right_t>
     struct left_shift : binary_expression {
@@ -93,8 +93,8 @@ namespace xtd {
     /// #include <xtd/expressions/left_shift>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::left_shift.
     /// ```cpp

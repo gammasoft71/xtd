@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/unary_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     struct unary_expression : private expression {
     protected:
       /// @name Protected Constructors

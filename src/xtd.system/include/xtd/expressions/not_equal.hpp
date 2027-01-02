@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/not_equal>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::not_equal struct is used by xtd::expressions::expression::not_equal expression.
     template<typename left_t, typename right_t>
     struct not_equal : binary_expression {
@@ -87,8 +87,8 @@ namespace xtd {
     /// #include <xtd/expressions/not_equal>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::not_equal.
     /// ```cpp

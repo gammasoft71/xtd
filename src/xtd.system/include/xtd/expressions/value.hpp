@@ -17,8 +17,8 @@ namespace xtd {
     /// #include <xtd/expressions/value>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::value.
     /// ```cpp

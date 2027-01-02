@@ -21,8 +21,8 @@ namespace xtd {
     /// #include <xtd/expressions/arg>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks Prefer the xtd::expressions::arg <N> or xtd::expressions::_, xtd::expressions::_1 ... xtd::expressions::_10 instead xtd::expressions::arg.
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::arg.
@@ -57,8 +57,8 @@ namespace xtd {
     /// #include <xtd/expressions/arg>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The index start from 1 to N.
     /// @remarks Prefer the xtd::expressions::expression::arg <N> or xtd::expressions::_, xtd::expressions::_1 ... xtd::expressions::_10 instead xtd::expressions::expression::argument<N> {}.
     /// @par Examples

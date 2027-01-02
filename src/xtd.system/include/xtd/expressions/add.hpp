@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/add>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::add.
     /// @include add_expression.cpp
@@ -90,8 +90,8 @@ namespace xtd {
     /// #include <xtd/expressions/add>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::add.
     /// @include add_expression.cpp

@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/invocation_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     struct invocation_expression : private expression {
     protected:
       /// @name Protected Constructors

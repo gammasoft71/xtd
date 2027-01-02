@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/conditional_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     struct conditional_expression : private expression {
     protected:
       /// @name Protected Constructors

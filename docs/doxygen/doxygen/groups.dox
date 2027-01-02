@@ -22,6 +22,11 @@
     |   |     /// @image html xtd_forms_header.png
     |   |     /// @ingroup libraries
     |   |     /// @defgroup xtd_forms xtd.forms
+    |   |- xtd_system
+    |   |     /// @brief The xtd.system library contains high-level classes and utilities built on top of xtd.core, providing features such as LINQ, tasks, regular expressions, expressions, and advanced application services.
+    |   |     /// @image html xtd_system_header.png
+    |   |     /// @ingroup libraries
+    |   |     /// @defgroup xtd_core xtd.core
     |   |- xtd_tunit
     |         /// @brief The xtd.tunit library contains components needed for unit testing.
     |         /// @image html xtd_tunit_header.png

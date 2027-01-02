@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::args.
     /// ```cpp
@@ -57,8 +57,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_ is an alias on xtd::expressions::arg<1>
     /// @par Examples
     /// ```cpp
@@ -75,8 +75,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_1 is an alias on xtd::expressions::arg<1>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -100,8 +100,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_2 is an alias on xtd::expressions::arg<1>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -125,8 +125,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_3 is an alias on xtd::expressions::arg<3>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -150,8 +150,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_4 is an alias on xtd::expressions::arg<4>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -175,8 +175,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_5 is an alias on xtd::expressions::arg<5>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -200,8 +200,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_6 is an alias on xtd::expressions::arg<6>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -225,8 +225,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_7 is an alias on xtd::expressions::arg<7>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -250,8 +250,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_8 is an alias on xtd::expressions::arg<8>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -275,8 +275,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_9 is an alias on xtd::expressions::arg<9>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp
@@ -300,8 +300,8 @@ namespace xtd {
     /// #include <xtd/expressions/args>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::_10 is an alias on xtd::expressions::arg<10>
     /// @remarks xtd::expressions contains the first ten entries from xtd::expressions::arg. If you need an eleventh entry or more, you can define them yourself as follows:
     /// ```cpp

@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/argument_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     struct argument_expression : private expression {
     protected:
       /// @name Protected Constructors

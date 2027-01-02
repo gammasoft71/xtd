@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/binary_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     struct binary_expression : private expression {
     protected:
       /// @name Protected Constructors

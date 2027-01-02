@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/modulo>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::modulo struct is used by xtd::expressions::expression::modulo expression.
     template<typename left_t, typename right_t>
     struct modulo : binary_expression {
@@ -87,8 +87,8 @@ namespace xtd {
     /// #include <xtd/expressions/modulo>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::modulo.
     /// ```cpp

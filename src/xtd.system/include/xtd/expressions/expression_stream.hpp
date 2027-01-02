@@ -17,8 +17,8 @@ namespace xtd {
     /// #include <xtd/expressions/expression_stream>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     template<typename expression_t>
     struct expression_stream {
       /// @brief The expression to stream

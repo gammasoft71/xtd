@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/equal>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::equal.
     /// ```cpp
@@ -114,8 +114,8 @@ namespace xtd {
     /// #include <xtd/expressions/equal>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::equal.
     /// ```cpp

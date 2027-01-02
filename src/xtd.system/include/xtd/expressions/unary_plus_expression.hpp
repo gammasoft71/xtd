@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/unari_plus_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::unary_plus_expression struct is used by xtd::expressions::expression::unary_plus expression.
     template<typename value_t>
     struct unary_plus_expression : unary_expression {
@@ -84,8 +84,8 @@ namespace xtd {
     /// #include <xtd/expressions/unari_plus_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::unary_plus.
     /// ```cpp

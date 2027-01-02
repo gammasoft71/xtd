@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/logical_not>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::logical_not struct is used by xtd::expressions::expression::logical_not expression.
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::logical_not.
@@ -101,8 +101,8 @@ namespace xtd {
     /// #include <xtd/expressions/logical_not>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::logical_not.
     /// ```cpp

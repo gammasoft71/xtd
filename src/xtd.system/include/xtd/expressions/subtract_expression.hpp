@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/subtract_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::subtract_expression struct is used by xtd::expressions::expression::subtract expression.
     template<typename left_t, typename right_t>
     struct subtract_expression : binary_expression {
@@ -87,8 +87,8 @@ namespace xtd {
     /// #include <xtd/expressions/subtract_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::subtract.
     /// ```cpp

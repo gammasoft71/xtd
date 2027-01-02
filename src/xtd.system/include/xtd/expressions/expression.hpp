@@ -25,8 +25,8 @@ namespace xtd {
     /// #include <xtd/expressions/expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The following tables show the expressions by type :
     /// @remarks
     ///   | Arithmetic                                                                        | operator            |

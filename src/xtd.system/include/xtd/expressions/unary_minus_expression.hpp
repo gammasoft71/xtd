@@ -20,8 +20,8 @@ namespace xtd {
     /// #include <xtd/expressions/unari_minus_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::unary_minus_expression struct is used by xtd::expressions::expression::unary_minus expression.
     template<typename value_t>
     struct unary_minus_expression : unary_expression {
@@ -88,8 +88,8 @@ namespace xtd {
     /// #include <xtd/expressions/unari_minus_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::unary_minus.
     /// ```cpp

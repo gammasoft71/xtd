@@ -16,8 +16,8 @@ namespace xtd {
     /// #include <xtd/expressions/operator_precedence>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks See [operator precedence](https://en.cppreference.com/cpp/language/operator_precedence) for more information.
     enum class operator_precedence {
       /// @brief Represnets the highest operator precedence.

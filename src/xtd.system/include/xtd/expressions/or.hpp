@@ -21,8 +21,8 @@ namespace xtd {
     /// #include <xtd/expressions/or_>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::or_ struct is used by xtd::expressions::expression::or_ expression.
     template<typename left_t, typename right_t>
     struct or_ : binary_expression {
@@ -94,8 +94,8 @@ namespace xtd {
     /// #include <xtd/expressions/or_>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::expression::or_.
     /// ```cpp

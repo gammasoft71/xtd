@@ -19,8 +19,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::member_type struct is used by xtd::expressions::member.
     template<typename member_t>
     struct member_type {
@@ -36,8 +36,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::member mzthod is used by xtd::expressions::operator ^().
     template<typename member_t>
     constexpr auto member(member_t member) {
@@ -51,8 +51,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @remarks The xtd::expressions::member mzthod is used by xtd::expressions::operator ^().
     template<typename member_t>
     constexpr auto member(const char* name, member_t member) {
@@ -69,8 +69,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core
+    /// xtd.system
+    /// @ingroup xtd_system
     /// @remarks The xtd::expressions::as_expression method is used by xtd::expressions operators.
     template<typename expression_t, typename member_t>
     struct member_expression : private expression {
@@ -128,8 +128,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::not_equal_to_expression.
     /// ```cpp
@@ -166,8 +166,8 @@ namespace xtd {
     /// #include <xtd/expressions/member_expression>
     /// ```
     /// @par Library
-    /// xtd.core
-    /// @ingroup xtd_core expressions
+    /// xtd.system
+    /// @ingroup xtd_system expressions
     /// @par Examples
     /// The following example demonstrates how to use xtd::expressions::not_equal_to_expression.
     /// ```cpp
